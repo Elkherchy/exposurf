@@ -103,7 +103,17 @@ async function main() {
   const sessionsCol = db.collection<SessionDoc>("sessions");
   const reportsCol = db.collection<ReportDoc>("reports");
 
-  for (const spot of spots) await spotsCol.replaceOne({ _id: spot._id }, spot, { upsert: true });
+  // Webcams publiques vérifiées (data/webcams.json) : seulement quand une source existe pour le spot ou sa plage voisine.
+  const webcams = JSON.parse(readFileSync(path.join(process.cwd(), "data", "webcams.json"), "utf8")) as {
+    spotId: string;
+    url: string;
+    label: string;
+    source: string;
+  }[];
+  for (const spot of spots) {
+    const cam = webcams.find((w) => w.spotId === spot._id);
+    await spotsCol.replaceOne({ _id: spot._id }, { ...spot, webcam: cam ? { url: cam.url, label: cam.label, source: cam.source } : null }, { upsert: true });
+  }
   console.log(`✔ ${spots.length} spots importés avec leur classement officiel`);
   for (const s of spots) console.log(`   ${s.name.padEnd(18)} ${s.city.padEnd(16)} ${s.qsb.quality}`);
 

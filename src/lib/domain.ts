@@ -82,6 +82,8 @@ export interface SpotDoc {
   lat: number;
   lon: number;
   qsb: { quality: Quality | null; site: string; source: string };
+  /** Webcam publique du spot ou de la plage voisine (data/webcams.json), quand une source existe. */
+  webcam?: { url: string; label: string; source: string } | null;
 }
 
 export interface UserDoc {

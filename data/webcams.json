@@ -1,0 +1,10 @@
+[
+  { "spotId": "seignosse-les-estagnots", "url": "https://www.viewsurf.com/univers/surf/vue/14374-france-aquitaine-seignosse-les-estagnots", "label": "Les Estagnots", "source": "viewsurf.com" },
+  { "spotId": "hossegor-la-graviere", "url": "https://www.viewsurf.com/univers/surf/vue/2058-france-aquitaine-soorts-hossegor-plage", "label": "Plage de Soorts-Hossegor", "source": "viewsurf.com" },
+  { "spotId": "lacanau-centre", "url": "https://www.viewsurf.com/univers/surf/vue/7168-france-aquitaine-lacanau-panoramique-video-live", "label": "Lacanau, vue panoramique", "source": "viewsurf.com" },
+  { "spotId": "siouville", "url": "https://www.viewsurf.com/univers/surf/vue/12750-france-basse-normandie-siouville-hague-panoramique-hd", "label": "Siouville-Hague, vue panoramique", "source": "viewsurf.com" },
+  { "spotId": "anglet-la-barre", "url": "https://www.viewsurf.com/univers/surf/vue/7154-france-aquitaine-anglet-live", "label": "Anglet (plage non précisée par la source)", "source": "viewsurf.com" },
+  { "spotId": "anglet-les-cavaliers", "url": "https://www.viewsurf.com/univers/surf/vue/7154-france-aquitaine-anglet-live", "label": "Anglet (plage non précisée par la source)", "source": "viewsurf.com" },
+  { "spotId": "biarritz-cote-des-basques", "url": "https://www.viewsurf.com/univers/surf/vue/13894-france-aquitaine-biarritz-grande-plage", "label": "Grande Plage de Biarritz, plage voisine", "source": "viewsurf.com" },
+  { "spotId": "capbreton-la-piste", "url": "https://www.viewsurf.com/univers/plage/vue/19380-france-aquitaine-capbreton-quai", "label": "Capbreton, vue depuis le quai", "source": "viewsurf.com" }
+]

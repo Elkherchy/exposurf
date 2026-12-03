@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Megaphone, Sun, Thermometer } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Megaphone, Sun, Thermometer, Video } from "lucide-react";
 import type { SpotLive } from "@/lib/data";
 import { compass } from "@/lib/forecast";
 import { hourOf, num } from "@/lib/format";
@@ -161,6 +161,16 @@ export function SpotDashboard({ live, all, intro }: { live: SpotLive; all: SpotL
               <Megaphone aria-hidden="true" className="size-4" />
               Signaler
             </Link>
+            {spot.webcam && (
+              <a href={spot.webcam.url} target="_blank" rel="noopener noreferrer" className={secondaryButton} title={`${spot.webcam.label}, sur ${spot.webcam.source}`}>
+                <Video aria-hidden="true" className="size-4" />
+                Webcam
+                <span className="sr-only">
+                  {" "}
+                  : {spot.webcam.label}, sur {spot.webcam.source} (nouvel onglet)
+                </span>
+              </a>
+            )}
           </>
         }
       >
@@ -192,6 +202,16 @@ export function SpotDashboard({ live, all, intro }: { live: SpotLive; all: SpotL
               </li>
             ))}
           </ul>
+        )}
+
+        {spot.webcam && (
+          <p className="mt-2 text-xs text-ink-muted">
+            Webcam : {spot.webcam.label}, sur{" "}
+            <a href={spot.webcam.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">
+              {spot.webcam.source}
+            </a>
+            .
+          </p>
         )}
 
         <dl className="panel mt-4 grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-4 xl:grid-cols-8">
