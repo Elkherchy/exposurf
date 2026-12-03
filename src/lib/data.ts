@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { badgesOf, newlyEarned, nextGoal, type Badge, type ProgressSession } from "./progress";
 import { getDb } from "./mongodb";
 import { tryRawForecast } from "./conditions";
 import { summarize, TIMEZONE, type Conditions } from "./forecast";
@@ -327,4 +328,85 @@ export async function listReports(includeDemo: boolean, limit = 100) {
   ]);
   const byId = new Map(spotList.map((s) => [s._id, s]));
   return list.map((r) => ({ ...r, spot: byId.get(r.spotId) ?? null }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Bilan d'une session (après l'envoi de la fiche)                       */
+/* ------------------------------------------------------------------ */
+
+export interface SessionBilan {
+  session: SessionDoc;
+  spot: SpotDoc | null;
+  /** Fiches réelles (hors démo) partagées sur ce spot, tous surfeurs confondus. */
+  realOnSpot: number;
+  /** Rang de cette fiche parmi les fiches réelles du spot. */
+  rankOnSpot: number;
+  offSeason: boolean;
+  badges: Badge[];
+  newBadges: Badge[];
+  next: Badge | null;
+  weekStreak: number;
+  totalSessions: number;
+}
+
+const toProgress = (s: SessionDoc): ProgressSession => ({
+  startedAt: s.startedAt,
+  spotId: s.spotId,
+  offSeason: !isBathingSeason(s.startedAt),
+  followedUp: s.symptoms.length > 0,
+  sawPollution: s.pollutions.length > 0,
+});
+
+export async function getSessionBilan(userId: string, sessionId: string, now: Date): Promise<SessionBilan | null> {
+  const { sessions, reports } = await collections();
+  const session = await sessions.findOne({ _id: sessionId, userId });
+  if (!session) return null;
+  const [mine, myReports, spot, realOnSpot, rankOnSpot] = await Promise.all([
+    sessions.find({ userId }).sort({ startedAt: -1 }).limit(500).toArray(),
+    reports.countDocuments({ userId }),
+    getSpot(session.spotId),
+    sessions.countDocuments({ spotId: session.spotId, demo: { $ne: true } }),
+    sessions.countDocuments({ spotId: session.spotId, demo: { $ne: true }, createdAt: { $lte: session.createdAt } }),
+  ]);
+  const others = mine.filter((s) => s._id !== session._id);
+  const streak = weekStreak(
+    mine.map((s) => s.startedAt),
+    now,
+  );
+  const before = badgesOf(
+    others.map(toProgress),
+    myReports,
+    weekStreak(
+      others.map((s) => s.startedAt),
+      now,
+    ),
+  );
+  const badges = badgesOf(mine.map(toProgress), myReports, streak);
+  return {
+    session,
+    spot,
+    realOnSpot,
+    rankOnSpot,
+    offSeason: !isBathingSeason(session.startedAt),
+    badges,
+    newBadges: newlyEarned(before, badges),
+    next: nextGoal(badges),
+    weekStreak: streak,
+    totalSessions: mine.length,
+  };
+}
+
+/** Objectifs du surfeur pour « Mon espace ». */
+export async function getUserBadges(userId: string, now: Date) {
+  const { sessions, reports } = await collections();
+  const [mine, myReports] = await Promise.all([sessions.find({ userId }).limit(500).toArray(), reports.countDocuments({ userId })]);
+  const badges = badgesOf(
+    mine.map(toProgress),
+    myReports,
+    weekStreak(
+      mine.map((s) => s.startedAt),
+      now,
+    ),
+  );
+  return { badges, next: nextGoal(badges) };
 }

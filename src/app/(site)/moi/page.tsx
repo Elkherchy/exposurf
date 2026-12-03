@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Award } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
-import { getSpots, getUserOverview, requestTime } from "@/lib/data";
+import { getSpots, getUserBadges, getUserOverview, requestTime } from "@/lib/data";
 import { clock, duration, num, shortDay } from "@/lib/format";
 import { LEVEL_COPY } from "@/lib/risk";
 import { FlagMark } from "@/components/Flag";
@@ -46,7 +46,9 @@ const startCta = (
 async function Me() {
   const user = await getCurrentUser();
   if (!user) return <NeedProfile next="/moi" />;
-  const [overview, spots] = await Promise.all([getUserOverview(user._id, await requestTime()), getSpots()]);
+  const now = await requestTime();
+  const [overview, spots, goals] = await Promise.all([getUserOverview(user._id, now), getSpots(), getUserBadges(user._id, now)]);
+  const earned = goals.badges.filter((b) => b.earned);
   const spotName = new Map(spots.map((s) => [s._id, s.name]));
   const hours = Math.floor(overview.monthMinutes / 60);
   const check = overview.pendingCheck;
@@ -90,6 +92,34 @@ async function Me() {
           <Stat label="Exposition" value={num(overview.monthExposure)} unit="h-éq." />
           <Stat label="Semaines d’affilée" value={String(overview.weekStreak)} />
         </dl>
+      </section>
+
+      <section aria-labelledby="goals-title" className="mb-12">
+        <SectionHeader
+          id="goals-title"
+          title="Mes objectifs"
+          description={`${earned.length} sur ${goals.badges.length} atteints${goals.next ? `. Prochain : ${goals.next.label.toLowerCase()} (${goals.next.value}/${goals.next.target}).` : "."}`}
+        />
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
+          {goals.badges.map((badge) => (
+            <li key={badge.id} className="flex items-center gap-3 bg-card px-4 py-3.5">
+              <span
+                className={`flex size-9 shrink-0 items-center justify-center rounded-full border ${
+                  badge.earned ? "border-transparent bg-ink text-canvas" : "border-line-strong text-ink-muted"
+                }`}
+              >
+                <Award aria-hidden="true" className="size-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className={`block truncate text-sm font-medium ${badge.earned ? "text-ink" : "text-ink-muted"}`}>{badge.label}</span>
+                <span className="block truncate text-xs text-ink-muted">{badge.hint}</span>
+              </span>
+              <span className="font-mono text-xs tabular text-ink-muted">
+                {badge.earned ? "Atteint" : `${badge.value}/${badge.target}`}
+              </span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">

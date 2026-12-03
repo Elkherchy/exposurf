@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/PageShell";
 import { Choices } from "@/components/Choices";
 import { CheckGrid, Field, FloatField, FormStep, Segmented } from "@/components/form";
 import { ACTIVITIES, CROWD_BUCKETS, CROWD_FIELDS, POLLUTIONS, PRODUCTS, SWALLOWED } from "@/lib/domain";
-import { duration, num } from "@/lib/format";
+import { duration } from "@/lib/format";
 import { ApiError, clearFinished, getFinished, getLastPrefs, postSession, setLastPrefs } from "@/lib/outbox";
 
 type Crowd = Record<(typeof CROWD_FIELDS)[number]["id"], string | null>;
@@ -110,16 +110,15 @@ export function SessionForm({ spots, defaultActivity }: { spots: { id: string; l
       setLastPrefs({ activity, products });
       if (!pastEntry) clearFinished();
       if (result.status === "sent") {
-        const data = result.data as { exposure: number; risk: { score: number } };
-        toast.success("Session enregistrée", {
-          description: `Exposition ${num(data.exposure)} : ${duration(minutes)} dans une eau à risque ${data.risk.score}/100. Merci pour Surfrider !`,
-        });
+        const data = result.data as { id: string };
+        toast.success("Session enregistrée", { description: "Merci : la fiche est partie à Surfrider." });
+        router.push(`/session/bilan/${encodeURIComponent(data.id)}`);
       } else {
         toast.warning("Pas de réseau", {
           description: "Session gardée sur ce téléphone. Elle partira dès le retour du réseau.",
         });
+        router.push("/moi");
       }
-      router.push("/moi");
       router.refresh();
     } catch (error) {
       if (error instanceof ApiError) {
