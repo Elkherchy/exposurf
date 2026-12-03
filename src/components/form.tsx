@@ -212,17 +212,18 @@ export function CheckGrid({
   columns?: 2 | 3 | 4;
   description?: string;
 }) {
-  const cols = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" }[columns];
+  // Deux colonnes dès le téléphone : la fiche reste courte à faire défiler.
+  const cols = { 2: "grid-cols-2", 3: "grid-cols-2 lg:grid-cols-3", 4: "grid-cols-2 lg:grid-cols-4" }[columns];
   return (
     <CheckboxGroup value={value} onChange={onChange} className="flex flex-col gap-2.5">
       <Label className="text-sm font-medium text-ink">
         {label}
         {value.length > 0 && <span className="ml-2 font-mono text-xs font-normal text-ink-muted tabular">{value.length} coché(s)</span>}
       </Label>
-      <div className={`grid gap-x-6 gap-y-0.5 ${cols}`}>
+      <div className={`grid gap-x-3 gap-y-0.5 sm:gap-x-6 ${cols}`}>
         {options.map((o) => (
           <Checkbox key={o.id} value={o.id} className="min-h-9 rounded-md px-1.5 transition-colors hover:bg-sunken/70">
-            <Checkbox.Content className="flex min-h-9 items-center gap-2.5 text-[15px] text-ink">
+            <Checkbox.Content className="flex min-h-11 items-center gap-2.5 text-[15px] leading-snug text-ink">
               <Checkbox.Control className="size-[18px] rounded-[5px] border border-line-strong">
                 <Checkbox.Indicator />
               </Checkbox.Control>

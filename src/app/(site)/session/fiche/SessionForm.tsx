@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button, toast } from "@heroui/react";
-import { ArrowRight, CheckCircle2, Clock3, MapPin } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronDown, Clock3, MapPin } from "lucide-react";
 import { PageHeader } from "@/components/PageShell";
 import { Choices } from "@/components/Choices";
 import { CheckGrid, Field, FloatField, FormStep, Segmented } from "@/components/form";
@@ -74,6 +74,10 @@ export function SessionForm({ spots, defaultActivity }: { spots: { id: string; l
   const timeOk = minutes > 0 && minutes <= 12 * 60;
 
   const missing = [!spotId, !timeOk, !crowd.swimmers, !crowd.riders, !swallowed].filter(Boolean).length;
+  const boats = CROWD_FIELDS.filter((f) => !REQUIRED_CROWD.has(f.id) && crowd[f.id] && crowd[f.id] !== "0");
+  const boatSummary = boats.length
+    ? boats.map((f) => `${f.label.replace("Bateaux ", "")} ${crowd[f.id]}`).join(", ")
+    : "aucun (à préciser si besoin)";
   const spotLabel = spots.find((s) => s.id === spotId)?.label;
 
   async function submit(event: React.FormEvent) {
@@ -211,11 +215,11 @@ export function SessionForm({ spots, defaultActivity }: { spots: { id: string; l
           done={Boolean(crowd.swimmers && crowd.riders)}
         >
           <div className="grid gap-x-12 gap-y-4 xl:grid-cols-2">
-            {CROWD_FIELDS.map((field) => (
+            {CROWD_FIELDS.filter((field) => REQUIRED_CROWD.has(field.id)).map((field) => (
               <Segmented
                 key={field.id}
                 label={field.label}
-                required={REQUIRED_CROWD.has(field.id)}
+                required
                 options={BUCKET_OPTIONS}
                 value={crowd[field.id]}
                 onChange={(v) => setCrowd((c) => ({ ...c, [field.id]: v }))}
@@ -223,6 +227,28 @@ export function SessionForm({ spots, defaultActivity }: { spots: { id: string; l
               />
             ))}
           </div>
+          {/* Les bateaux comptent pour Surfrider mais sont souvent absents : repliés, « 0 » par défaut. */}
+          <details className="group rounded-xl border border-line">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm [&::-webkit-details-marker]:hidden">
+              <span>
+                <span className="font-medium text-ink">Bateaux</span>
+                <span className="ml-2 text-ink-muted">{boatSummary}</span>
+              </span>
+              <ChevronDown aria-hidden="true" className="size-4 text-ink-muted transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="grid gap-x-12 gap-y-4 border-t border-line px-4 pt-4 pb-5 xl:grid-cols-2">
+              {CROWD_FIELDS.filter((field) => !REQUIRED_CROWD.has(field.id)).map((field) => (
+                <Segmented
+                  key={field.id}
+                  label={field.label}
+                  options={BUCKET_OPTIONS}
+                  value={crowd[field.id]}
+                  onChange={(v) => setCrowd((c) => ({ ...c, [field.id]: v }))}
+                  error={errors[field.id]}
+                />
+              ))}
+            </div>
+          </details>
         </FormStep>
 
         <FormStep n={3} title="Sur votre peau, dans l’eau" done={Boolean(swallowed)}>
@@ -247,18 +273,30 @@ export function SessionForm({ spots, defaultActivity }: { spots: { id: string; l
         </FormStep>
 
         <FormStep n={4} title="Ce que vous avez vu" description="Facultatif. Rien de coché : rien de particulier.">
-          <CheckGrid label="Pollution visible" options={POLLUTIONS} value={pollutions} onChange={setPollutions} columns={4} />
-          <Field label="Un détail à ajouter" htmlFor="comment" help="500 caractères au plus.">
-            <textarea
-              id="comment"
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              maxLength={500}
-              rows={3}
-              placeholder="Mousse brune près de l’émissaire, côté nord…"
-              className="field h-auto min-h-24 py-3 leading-relaxed"
-            />
-          </Field>
+          <details className="group rounded-xl border border-line" open={pollutions.length > 0 || comment.length > 0}>
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm [&::-webkit-details-marker]:hidden">
+              <span className="font-medium text-ink">
+                {pollutions.length > 0
+                  ? `${pollutions.length} pollution${pollutions.length > 1 ? "s" : ""} cochée${pollutions.length > 1 ? "s" : ""}`
+                  : "J’ai vu une pollution ou quelque chose d’inhabituel"}
+              </span>
+              <ChevronDown aria-hidden="true" className="size-4 text-ink-muted transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="flex flex-col gap-6 border-t border-line px-4 pt-4 pb-5">
+              <CheckGrid label="Pollution visible" options={POLLUTIONS} value={pollutions} onChange={setPollutions} columns={4} />
+              <Field label="Un détail à ajouter" htmlFor="comment" help="500 caractères au plus.">
+                <textarea
+                  id="comment"
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  placeholder="Mousse brune près de l’émissaire, côté nord…"
+                  className="field h-auto min-h-24 py-3 leading-relaxed"
+                />
+              </Field>
+            </div>
+          </details>
         </FormStep>
 
         {/* Barre d'envoi : collée en bas sur mobile, en pied de panneau sur ordinateur */}
