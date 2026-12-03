@@ -70,7 +70,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="mx-auto flex max-w-[90rem] flex-col gap-2 border-t border-line px-4 py-6 text-xs text-ink-muted md:flex-row md:justify-between md:px-8">
-        <p>Réalisé pendant la Nuit de l’Info 2026, sur le sujet proposé par Surfrider Foundation.</p>
+        <p>Projet de la Nuit de l’Info 2026, sur le sujet proposé par Surfrider Foundation en 2020.</p>
         <p>Le niveau de risque est un indicateur, pas un avis sanitaire.</p>
       </div>
     </footer>

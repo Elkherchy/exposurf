@@ -5,6 +5,15 @@ Avant la session, ExpoSurf dit si l’eau est sûre. Après, la fiche de session
 
 Audit, TdR et cahier des charges : [document partagé](https://claude.ai/artifact/3hnxFPqRY6Lx6L61jPfcYC).
 
+## Avant et pendant la Nuit
+
+Le sujet 2020 était public : la base de l’application a été préparée du 1er au 3 décembre, avant le coup d’envoi de 16h39 (commit « Base ExpoSurf préparée avant le coup d’envoi »). Tout ce qui suit ce commit a été fait pendant la Nuit de l’Info, du 3 décembre 16h39 au 4 décembre 8h01 : `git log` en garde l’heure exacte.
+
+| Pendant la Nuit | Où |
+| --- | --- |
+| Mise en ligne (Vercel + MongoDB Atlas) | URL dans le rendu |
+| Défis partenaires | dossier [`defis/`](defis/) |
+
 ## Lancer le projet
 
 Prérequis : Node 22+, MongoDB 7 en local (`brew services start mongodb-community@7.0`) ou une URI Atlas.
@@ -24,8 +33,7 @@ npm run dev                  # http://localhost:3000
 | `npm test` | Tests du moteur de risque (Vitest) |
 | `npm run typecheck` / `npm run lint` | TypeScript strict / ESLint |
 
-Espace Surfrider : `/surfrider` (connexion sur `/surfrider/connexion`). Comptes de démo créés par le seed :
-`admin@surfrider.test` / `Houle-Basque-2026` (administrateur) et `analyste@surfrider.test` / `Maree-Haute-2026` (analyste).
+Espace Surfrider : `/surfrider` (connexion sur `/surfrider/connexion`). Les comptes administrateur et analyste sont créés par le seed à partir des variables `SURFRIDER_*` de `.env.local` ; les identifiants de la version en ligne sont transmis au jury avec le rendu, pas dans ce dépôt.
 Sans ces variables, la page de connexion propose de créer le premier administrateur.
 
 ## Stack
