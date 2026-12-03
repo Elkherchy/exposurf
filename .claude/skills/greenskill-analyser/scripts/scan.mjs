@@ -2,11 +2,11 @@
 /**
  * GreenSkill — repère dans un projet TypeScript / Next.js / MongoDB les structures de code qui font
  * consommer trop de ressources (requêtes en boucle, appels réseau répétés, données chargées en trop,
- * calculs quadratiques, sondages trop fréquents, polices en trop).
+ * calculs quadratiques, sondages trop fréquents, polices et images en trop).
  * Usage : node scan.mjs [dossier=src] [--json]
  * Sans dépendance. Sortie : une ligne par constat, triée par gravité, avec la correction proposée.
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "src";
@@ -63,10 +63,18 @@ const RULES = [
     severity: 2,
     title: "Sondage trop fréquent (setInterval de moins de 30 s)",
     fix: "Allonger l'intervalle, suspendre quand l'onglet est caché (`visibilitychange`), ou pousser les changements.",
-    test: (line) => {
+    // Une minuterie déjà suspendue quand l'onglet est caché n'est plus signalée.
+    test: (line, ctx) => {
       const m = line.match(/setInterval\([^,]+,\s*([\d_]+)\s*\)/);
-      return Boolean(m && Number(m[1].replace(/_/g, "")) < 30_000);
+      return Boolean(m && Number(m[1].replace(/_/g, "")) < 30_000) && !/document\.hidden|visibilitychange/.test(ctx.file);
     },
+  },
+  {
+    id: "img-sans-optimisation",
+    severity: 1,
+    title: "Balise <img> servie sans redimensionnement",
+    fix: "Utiliser `next/image` (taille adaptée à l'écran, format moderne, chargement différé) ou fournir `srcset` + `loading=\"lazy\"`.",
+    test: (line) => /<img\s/.test(line),
   },
   {
     id: "fetch-sans-cache",
@@ -118,6 +126,20 @@ for (const file of files) {
   if (preloaded.length > 2)
     findings.push({ rule: "polices-multiples", severity: 2, title: `${preloaded.length} familles de police préchargées sur chaque page`, fix: "Précharger une famille (et une mono si besoin) ; passer les autres en `preload: false` ou les charger seulement là où elles servent.", file: relative(process.cwd(), file), line: text.slice(0, preloaded[0].index).split("\n").length, code: preloaded.map((c) => c[2]).join(", ") });
 }
+
+// Images (règle par fichier) : un fichier de public/ est téléchargé tel quel, sans redimensionnement.
+const IMAGE_LIMIT_KO = 200;
+const publicDir = join(root, "..", "public");
+if (existsSync(publicDir))
+  (function walkPublic(dir) {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      const stat = statSync(full);
+      if (stat.isDirectory()) walkPublic(full);
+      else if (/\.(png|jpe?g|webp|avif|gif)$/i.test(name) && stat.size > IMAGE_LIMIT_KO * 1024)
+        findings.push({ rule: "image-lourde", severity: 2, title: `Image de ${Math.round(stat.size / 1024)} Ko servie telle quelle`, fix: `Réduire à la taille d'affichage réelle et recompresser (ex. \`cwebp -q 62 -resize 1280 0\`), viser moins de ${IMAGE_LIMIT_KO} Ko ; comparer les captures avant / après.`, file: relative(process.cwd(), full), line: 1, code: name });
+    }
+  })(publicDir);
 
 findings.sort((a, b) => b.severity - a.severity || a.file.localeCompare(b.file) || a.line - b.line);
 if (asJson) {

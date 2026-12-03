@@ -25,9 +25,11 @@ Règles détectées (gravité FORT > MOYEN > FAIBLE) :
 | `fetch-sans-cache` | la même API externe rappelée à chaque visite | `"use cache"` + `cacheLife`, ou `next: { revalidate }` |
 | `lecture-sans-limite` | toute une collection chargée en mémoire | `.project()` + `.limit()`, ou agrégation côté base |
 | `recherche-quadratique` | `.filter`/`.find` dans une boucle : n × m | index `Map` / `Set` construit une fois |
-| `sondage-frequent` | `setInterval` sous 30 s, même onglet caché | intervalle plus long, pause sur `visibilitychange` |
+| `sondage-frequent` | `setInterval` sous 30 s, même onglet caché (plus signalé une fois la pause en place) | intervalle plus long, pause sur `visibilitychange` |
 | `copie-profonde` | `JSON.parse(JSON.stringify())` | `structuredClone` ou pas de copie |
 | `polices-multiples`, `police-sous-ensemble` | polices préchargées sur chaque page | une famille préchargée, `latin` seul pour le français, `preload: false` ailleurs |
+| `image-lourde` | fichier de `public/` de plus de 200 Ko, envoyé tel quel | taille d'affichage réelle + recompression (`cwebp -q 62 -resize 1280 0`) |
+| `img-sans-optimisation` | `<img>` sans redimensionnement | `next/image`, ou `srcset` + `loading="lazy"` |
 
 ## 2. Trier : vrai problème ou faux positif ?
 
@@ -58,11 +60,14 @@ spots.map((spot) => ({ spot, sessions: bySpot.get(spot._id) ?? [] }));
 const tick = () => !document.hidden && setNow(Date.now());
 ```
 
-Polices `next/font` : `subsets: ["latin"]`, et `preload: false` pour une famille qui ne sert que sur quelques pages.
+Polices `next/font` : `subsets: ["latin"]`, et `preload: false` pour une famille qui ne sert que sur quelques pages. Avant de retirer `latin-ext`, chercher dans le code et les données les caractères hors du sous-ensemble `latin` : ils s'affichent dans la police de repli.
+
+Images : recompresser sans changer le cadrage, puis comparer des captures de la page avant / après (ordinateur et mobile) ; une différence visible annule la correction.
 
 ## 4. Mesurer avant et après
 
-- Poids d'une page : build de production (`next build && next start`), puis octets transférés et LCP dans Chrome (DevTools ou script Puppeteer).
+- Poids d'une page : build de production (`next build && next start`) de la version avant et de la version après, cache vidé, puis octets transférés dans Chrome (DevTools ou script Puppeteer). Les octets sont stables d'une mesure à l'autre ; le LCP mesuré en local varie trop pour servir de preuve.
+- Comparer deux commits, pas le dossier de travail : `git worktree add` pour chacun, afin de ne mesurer que les corrections.
 - Coût serveur : temps de la route et nombre de requêtes base de données pour la même page.
 - Les tests et le typage doivent rester verts après chaque correction.
 

@@ -37,6 +37,8 @@ async function MapContent() {
   const [live, reports] = await Promise.all([getSpotsLive(now), getRecentReports(now, 7)]);
   const realReports = reports.filter((r) => !r.demo);
   const spotName = new Map(live.map((l) => [l.spot._id, l.spot.name]));
+  // GreenSkill : un seul passage sur les signalements (avant : un filtre complet par spot).
+  const reportsBySpot = Map.groupBy(realReports, (r) => r.spotId);
 
   const spots: MapSpot[] = live.map(({ spot, conditions, risk }) => ({
     id: spot._id,
@@ -47,7 +49,7 @@ async function MapContent() {
     level: risk.level,
     levelTitle: LEVEL_COPY[risk.level].title,
     waveHeight: conditions?.waveHeight ?? null,
-    reports: realReports.filter((r) => r.spotId === spot._id).length,
+    reports: reportsBySpot.get(spot._id)?.length ?? 0,
   }));
 
   return (

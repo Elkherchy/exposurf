@@ -9,3 +9,8 @@ Un ou plusieurs skills d’IA (au format des skills Claude : un dossier de fichi
 ## Ce qu’ExpoSurf livrera
 
 Un skill `greenskill-analyser` qui repère dans ce code les requêtes MongoDB dans une boucle, les appels réseau répétés, les rendus qui rechargent tout, les polices et images trop lourdes, et propose la correction ; avec le rapport de son passage sur ExpoSurf et les corrections appliquées.
+
+## Livré
+
+- Le skill : [`.claude/skills/greenskill-analyser/`](../../.claude/skills/greenskill-analyser/SKILL.md).
+- Le rapport : [`rapport.md`](rapport.md). Pages publiques de 937 Ko à 542 Ko au premier chargement (−42 %), statistiques par spot jusqu’à 55 fois plus rapides à grande échelle.
