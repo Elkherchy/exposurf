@@ -410,3 +410,68 @@ export async function getUserBadges(userId: string, now: Date) {
   );
   return { badges, next: nextGoal(badges) };
 }
+
+/* ------------------------------------------------------------------ */
+/* Mesure d'audience maison : pages vues par jour, sans cookie ni IP    */
+/* ------------------------------------------------------------------ */
+
+interface AudienceDoc {
+  _id: string; // « AAAA-MM-JJ|/chemin »
+  day: string;
+  path: string;
+  views: number;
+}
+
+/** Pages comptées, et regroupement des pages propres à un surfeur (le bilan d'une session). */
+const COUNTED: [RegExp, (path: string) => string][] = [
+  [/^\/$/, (p) => p],
+  [/^\/spots\/[a-z0-9-]{1,80}$/, (p) => p],
+  [/^\/session$/, (p) => p],
+  [/^\/session\/fiche$/, (p) => p],
+  [/^\/session\/bilan\/[^/]{1,80}$/, () => "/session/bilan"],
+  [/^\/(moi|carte|signaler|bienvenue|mentions-legales|confidentialite|statistiques)$/, (p) => p],
+];
+
+export function countedPath(path: string): string | null {
+  for (const [pattern, map] of COUNTED) if (pattern.test(path)) return map(path);
+  return null;
+}
+
+const dayOf = (d: Date) => d.toLocaleDateString("fr-CA", { timeZone: TIMEZONE });
+
+export async function recordView(path: string, now = new Date()) {
+  const counted = countedPath(path);
+  if (!counted) return false;
+  const db = await getDb();
+  const day = dayOf(now);
+  await db
+    .collection<AudienceDoc>("audience")
+    .updateOne({ _id: `${day}|${counted}` }, { $inc: { views: 1 }, $setOnInsert: { day, path: counted } }, { upsert: true });
+  return true;
+}
+
+export async function audienceStats(now: Date, days = 30) {
+  await connection();
+  const db = await getDb();
+  const from = dayOf(new Date(now.getTime() - (days - 1) * 86_400_000));
+  const docs = await db.collection<AudienceDoc>("audience").find({ day: { $gte: from } }).toArray();
+  const byDay = new Map<string, number>();
+  const byPath = new Map<string, number>();
+  for (const d of docs) {
+    byDay.set(d.day, (byDay.get(d.day) ?? 0) + d.views);
+    byPath.set(d.path, (byPath.get(d.path) ?? 0) + d.views);
+  }
+  const series = Array.from({ length: days }, (_, i) => {
+    const day = dayOf(new Date(now.getTime() - (days - 1 - i) * 86_400_000));
+    return { day, views: byDay.get(day) ?? 0 };
+  });
+  const today = dayOf(now);
+  const todayByPath = docs.filter((d) => d.day === today).sort((a, b) => b.views - a.views);
+  return {
+    series,
+    total: series.reduce((n, d) => n + d.views, 0),
+    today: series.at(-1)?.views ?? 0,
+    todayByPath: todayByPath.map((d) => ({ path: d.path, views: d.views })),
+    topPaths: [...byPath.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([path, views]) => ({ path, views })),
+  };
+}

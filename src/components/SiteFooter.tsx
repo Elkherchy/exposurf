@@ -32,8 +32,8 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line pb-28 md:pb-0">
-      <div className="mx-auto grid max-w-[90rem] gap-10 px-4 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)] md:px-8 md:py-16">
+    <footer className="ocean-footer border-t border-line pb-24 md:pb-0">
+      <div className="ocean-container grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)] md:py-16">
         <div className="max-w-xs">
           <Logo />
           <p className="mt-4 text-sm leading-relaxed text-ink-muted">
@@ -69,8 +69,13 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
-      <div className="mx-auto flex max-w-[90rem] flex-col gap-2 border-t border-line px-4 py-6 text-xs text-ink-muted md:flex-row md:justify-between md:px-8">
+      <div className="ocean-container flex flex-col gap-4 border-t border-line py-6 text-sm text-ink-muted lg:flex-row lg:justify-between">
         <p>Projet de la Nuit de l’Info 2026, sur le sujet proposé par Surfrider Foundation en 2020.</p>
+        <nav aria-label="Informations légales" className="flex flex-wrap gap-x-4 gap-y-1">
+          <Link href="/mentions-legales" className="hover:text-ink">Mentions légales</Link>
+          <Link href="/confidentialite" className="hover:text-ink">Confidentialité</Link>
+          <Link href="/statistiques" className="hover:text-ink">Statistiques de visite</Link>
+        </nav>
         <p>Le niveau de risque est un indicateur, pas un avis sanitaire.</p>
       </div>
     </footer>

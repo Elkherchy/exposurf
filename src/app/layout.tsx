@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Host_Grotesk, IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import "./globals.css";
+import "./ocean.css";
 
 // Host Grotesk (texte), Geist Mono (données), IBM Plex Sans Arabic (repli arabe).
 const host = Host_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-host", display: "swap" });

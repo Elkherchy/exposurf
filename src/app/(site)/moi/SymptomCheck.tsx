@@ -58,14 +58,14 @@ export function SymptomCheck({ sessionId, day, question }: { sessionId: string; 
         <Choices multiple label="Ou bien j’ai eu" options={SYMPTOMS} value={types} onChange={setTypes} />
         {types.length > 0 && (
           <>
-            <Switch isSelected={sawDoctor} onChange={setSawDoctor} className="flex flex-row items-start gap-3">
-              <Switch.Control className="mt-0.5 shrink-0">
-                <Switch.Thumb />
-              </Switch.Control>
-              <Switch.Content className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-                <Label className="text-sm font-medium text-ink">J’ai consulté un médecin</Label>
-                <Description className="text-sm text-ink-muted">Aide Surfrider à mesurer la gravité.</Description>
+            <Switch isSelected={sawDoctor} onChange={setSawDoctor} className="flex flex-col gap-0.5">
+              <Switch.Content className="flex min-w-0 cursor-pointer flex-row items-start gap-3">
+                <Switch.Control className="mt-0.5 shrink-0">
+                  <Switch.Thumb />
+                </Switch.Control>
+                <Label className="cursor-pointer text-sm font-medium text-ink">J’ai consulté un médecin</Label>
               </Switch.Content>
+              <Description className="pl-[3.25rem] text-sm text-ink-muted">Aide Surfrider à mesurer la gravité.</Description>
             </Switch>
             <Button
               className="h-11 self-start rounded-lg bg-ink px-5 font-medium text-canvas hover:opacity-90"

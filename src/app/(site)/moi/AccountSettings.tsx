@@ -45,17 +45,29 @@ export function AccountSettings({ consentHealth, sessionCount }: { consentHealth
   return (
     <div className="panel divide-y divide-line overflow-hidden">
       <div className="p-5">
-        <Switch isSelected={health} onChange={toggleHealth} className="flex flex-row items-start gap-3">
-          <Switch.Control className="mt-0.5 shrink-0">
-            <Switch.Thumb />
-          </Switch.Control>
-          <Switch.Content className="flex min-w-0 flex-1 flex-col items-start gap-1">
-            <Label className="text-sm font-medium text-ink">Suivi santé à J+1 et J+3</Label>
-            <Description className="text-sm leading-relaxed text-ink-muted">
-              Donnée de santé partagée sans pseudo avec Surfrider. Vous pouvez l’arrêter à tout moment.
-            </Description>
+        <Switch isSelected={health} onChange={toggleHealth} className="flex flex-col gap-1">
+          <Switch.Content className="flex min-w-0 cursor-pointer flex-row items-start gap-3">
+            <Switch.Control className="mt-0.5 shrink-0">
+              <Switch.Thumb />
+            </Switch.Control>
+            <Label className="cursor-pointer text-sm font-medium text-ink">Suivi santé à J+1 et J+3</Label>
           </Switch.Content>
+          <Description className="pl-[3.25rem] text-sm leading-relaxed text-ink-muted">
+            Donnée de santé partagée sans pseudo avec Surfrider. Vous pouvez l’arrêter à tout moment.
+          </Description>
         </Switch>
+      </div>
+
+      <div className="p-5">
+        <p className="text-sm font-medium text-ink">Télécharger mes données</p>
+        <p className="mt-1 text-sm leading-relaxed text-ink-muted">Profil, sessions, suivi santé et signalements, dans un fichier JSON.</p>
+        <a
+          href="/api/me/export"
+          download
+          className="mt-4 inline-flex h-11 items-center rounded-lg border border-line-strong px-4 text-sm font-medium text-ink transition-colors hover:border-ink/45"
+        >
+          Télécharger mes données
+        </a>
       </div>
 
       <div className="p-5">

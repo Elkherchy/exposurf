@@ -19,9 +19,9 @@
   --cq-line-strong: 220 14% 78%;
   --cq-card: 0 0% 100%;
   --cq-sunken: 220 24% 96%;
-  --cq-primary: 211 64% 41%;
-  --cq-primary-deep: 210 69% 28%;
-  --cq-primary-ink: 211 72% 32%;
+  --cq-primary: 223 86% 55%;
+  --cq-primary-deep: 224 75% 36%;
+  --cq-primary-ink: 223 76% 43%;
   --cq-stage: 222 50% 7%;
   --cq-on-stage: 216 38% 95%;
   --cq-on-stage-muted: 217 16% 66%;
@@ -42,16 +42,16 @@
 }
 
 .dark {
-  --cq-bg: 220 60% 3%;
+  --cq-bg: 224 43% 5%;
   --cq-fg: 216 38% 95%;
-  --cq-muted: 217 16% 61%;
-  --cq-line: 217 20% 16%;
+  --cq-muted: 217 17% 66%;
+  --cq-line: 222 23% 18%;
   --cq-line-strong: 217 18% 26%;
-  --cq-card: 220 40% 6%;
-  --cq-sunken: 220 35% 9%;
-  --cq-primary: 211 64% 41%;
-  --cq-primary-deep: 210 69% 22%;
-  --cq-primary-ink: 210 84% 69%;
+  --cq-card: 223 35% 8%;
+  --cq-sunken: 223 30% 11%;
+  --cq-primary: 223 88% 60%;
+  --cq-primary-deep: 223 72% 38%;
+  --cq-primary-ink: 219 96% 76%;
   --cq-stage: 218 40% 13%;
 
   --shadow-xs: 0 1px 2px rgba(2, 4, 8, 0.5);

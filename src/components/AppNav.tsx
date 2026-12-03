@@ -3,14 +3,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, MapIcon, Timer, UserRound, Waves } from "lucide-react";
+import { MapIcon, Play, Timer, UserRound, Waves } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 
 const ITEMS = [
-  { href: "/", label: "Spots", Icon: Waves },
+  { href: "/", label: "Les spots", Icon: Waves },
   { href: "/session", label: "Session", Icon: Timer },
   { href: "/carte", label: "Carte", Icon: MapIcon },
-  { href: "/moi", label: "Moi", Icon: UserRound },
+  { href: "/moi", label: "Mon espace", Icon: UserRound },
 ] as const;
 
 /** Écrans où la navigation gênerait : saisie plein écran, inscription. */
@@ -52,8 +52,8 @@ function BottomNavLive() {
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 font-display text-lg font-semibold tracking-display text-ink">
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 text-primary-ink">
+    <Link href="/" className="ocean-logo" aria-label="ExpoSurf, accueil">
+      <span className="ocean-logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true">
         <path
           d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M7 9.5C7 6.5 9.5 4 12.5 4c2 0 3.6 1 4.5 2.6-2.6-.3-4.5 1.3-4.5 3.9"
           fill="none"
@@ -62,23 +62,24 @@ export function Logo() {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-      </svg>
-      ExpoSurf
+      </svg></span>
+      <span>expo<span className="ocean-logo-light">surf</span><span className="ocean-logo-period">.</span></span>
     </Link>
   );
 }
 
-/** Ordinateur et tablette : barre en haut, lien actif souligné. */
+/** Navigation en capsule, onglet actif éclairé et actions à droite. */
 function TopNavView({ path }: { path: string | null }) {
   const { pathname, isActive } = activeHelpers(path);
   const surfrider = pathname.startsWith("/surfrider");
 
   return (
-    <header className="nav-drop sticky top-0 z-40 hidden border-b border-line bg-canvas/80 backdrop-blur-md md:block">
-      <div className="mx-auto flex h-[4.5rem] max-w-[90rem] items-center gap-8 px-8">
+    <header className="ocean-topnav sticky top-0 z-40 hidden md:block">
+      <a href="#main-content" className="ocean-skip-link">Aller au contenu</a>
+      <div className="ocean-container ocean-topnav-inner">
         <Logo />
         <nav aria-label="Navigation principale" className="flex flex-1 justify-center">
-          <ul className="flex gap-7">
+          <ul className="ocean-nav-items">
             {ITEMS.map(({ href, label }) => {
               const active = isActive(href) && !surfrider;
               return (
@@ -86,9 +87,7 @@ function TopNavView({ path }: { path: string | null }) {
                   <Link
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative flex h-10 items-center text-sm transition-colors after:absolute after:inset-x-0 after:bottom-1 after:h-px after:origin-left after:bg-ink after:transition-transform after:duration-300 ${
-                      active ? "text-ink after:scale-x-100" : "text-ink-muted after:scale-x-0 hover:text-ink"
-                    }`}
+                    className={`ocean-nav-link ${active ? "is-active" : ""}`}
                   >
                     {label}
                   </Link>
@@ -97,23 +96,20 @@ function TopNavView({ path }: { path: string | null }) {
             })}
           </ul>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="ocean-nav-actions">
           <ThemeToggle />
           <Link
             href="/surfrider"
             aria-current={surfrider ? "page" : undefined}
-            className={`flex h-10 items-center rounded-lg px-3 text-sm transition-colors ${
-              surfrider ? "text-ink" : "text-ink-muted hover:text-ink"
-            }`}
+            className={`ocean-staff-link ${surfrider ? "text-ink" : "text-ink-muted hover:text-ink"}`}
           >
             Espace Surfrider
           </Link>
           <Link
             href="/session"
-            className="group flex h-10 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
+            className="ocean-button ocean-button-primary ocean-nav-cta"
           >
-            Démarrer
-            <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+            <Play aria-hidden="true" className="size-3.5" /> Ma session
           </Link>
         </div>
       </div>
@@ -124,7 +120,7 @@ function TopNavView({ path }: { path: string | null }) {
 /** Mobile : barre du haut collante (logo, thème). */
 export function MobileHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 pt-[env(safe-area-inset-top)] backdrop-blur-md md:hidden">
+    <header className="ocean-mobile-header sticky top-0 z-40 pt-[env(safe-area-inset-top)] md:hidden">
       <div className="flex h-14 items-center justify-between px-4">
         <Logo />
         <ThemeToggle />
@@ -149,8 +145,8 @@ function BottomNavView({ path }: { path: string | null }) {
             <Link
               href={href}
               aria-current={isActive(href) ? "page" : undefined}
-              className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-medium transition-colors before:absolute before:top-[-0.5rem] before:h-0.5 before:w-8 before:rounded-full before:bg-ink before:transition-opacity ${
-                isActive(href) ? "text-ink before:opacity-100" : "text-ink-muted before:opacity-0 hover:text-ink"
+              className={`relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[0.8rem] font-medium transition-colors ${
+                isActive(href) ? "bg-primary/10 text-primary-ink" : "text-ink-muted hover:text-ink"
               }`}
             >
               <Icon aria-hidden="true" className="size-5" strokeWidth={1.8} />

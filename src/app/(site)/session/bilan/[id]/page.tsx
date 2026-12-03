@@ -9,6 +9,7 @@ import { clock, duration, num, shortDay } from "@/lib/format";
 import { LEVEL_COPY } from "@/lib/risk";
 import type { Badge } from "@/lib/progress";
 import { FlagMark } from "@/components/Flag";
+import { ShareLinks } from "@/components/ShareLinks";
 import { NeedProfile } from "@/components/NeedProfile";
 import { PageHeader, PageShell, SectionHeader, Skeleton, primaryButton, secondaryButton } from "@/components/PageShell";
 
@@ -140,6 +141,13 @@ async function Bilan({ params }: { params: PageProps<"/session/bilan/[id]">["par
               </p>
             </div>
           )}
+          <div className="panel p-5">
+            <p className="mb-3 text-sm font-medium">Donner envie aux autres de remplir leur fiche</p>
+            <ShareLinks
+              path={`/spots/${session.spotId}`}
+              text={`J’ai partagé ma session à ${spotName} avec Surfrider pour suivre la qualité de l’eau toute l’année, avec ExpoSurf`}
+            />
+          </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/signaler" className={secondaryButton}>
               <Megaphone aria-hidden="true" className="size-4" />

@@ -25,13 +25,13 @@ function ConsentSwitch({
     <Switch
       isSelected={isSelected}
       onChange={onChange}
-      className="flex flex-row items-start gap-3 rounded-xl border border-line p-4 transition-colors hover:border-line-strong data-[selected=true]:border-primary/50 data-[selected=true]:bg-primary/[0.04]"
+      className="flex flex-col gap-1 rounded-xl border border-line p-4 transition-colors hover:border-line-strong data-[selected=true]:border-primary/50 data-[selected=true]:bg-primary/[0.04]"
     >
-      <Switch.Control className="mt-0.5 shrink-0">
-        <Switch.Thumb />
-      </Switch.Control>
-      <Switch.Content className="flex min-w-0 flex-1 flex-col items-start gap-1">
-        <Label className="text-sm font-medium text-ink">
+      <Switch.Content className="flex min-w-0 cursor-pointer flex-row items-start gap-3">
+        <Switch.Control className="mt-0.5 shrink-0">
+          <Switch.Thumb />
+        </Switch.Control>
+        <Label className="cursor-pointer text-sm font-medium text-ink">
           {title}
           {required && (
             <span aria-hidden="true" className="ml-0.5 text-danger">
@@ -39,8 +39,8 @@ function ConsentSwitch({
             </span>
           )}
         </Label>
-        <Description className="text-sm leading-relaxed text-ink-muted">{detail}</Description>
       </Switch.Content>
+      <Description className="pl-[3.25rem] text-sm leading-relaxed text-ink-muted">{detail}</Description>
     </Switch>
   );
 }
