@@ -5,7 +5,7 @@ import { LEVEL_COPY } from "@/lib/risk";
 /* Briques de l'Espace Surfrider : surfaces neutres, bleu marine pour les titres, bleu pour les actions. */
 
 export const dashPrimary =
-  "group inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-d-blue px-4 text-sm font-medium text-white shadow-[0_1px_2px_#03257920] transition-colors hover:bg-[#3f5cc0]";
+  "group inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-d-blue px-4 text-sm font-medium text-white shadow-[0_1px_2px_#03257920] transition-colors hover:brightness-110";
 export const dashSecondary =
   "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-d-line bg-d-card px-4 text-sm font-medium text-d-ink transition-colors hover:border-d-subtle";
 
@@ -36,7 +36,7 @@ export function PageTitle({
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-[14px] border border-d-line bg-d-card shadow-[0_1px_2px_#18181b08] ${className}`}>{children}</section>
+    <section className={`rounded-2xl border border-d-line bg-d-card ${className}`}>{children}</section>
   );
 }
 

@@ -2,7 +2,8 @@ import { cache, Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { collections, getSpotsLive, requestTime } from "@/lib/data";
 import { Skeleton } from "@/components/PageShell";
-import { DataRibbon, FeaturedSkeleton, FeaturedSpot, HomeHero, OceanMission } from "@/components/HomeExperience";
+import { FeaturedSkeleton, FeaturedSpot, HomeHero, OceanMission } from "@/components/HomeExperience";
+import { OceanStory } from "@/components/OceanStory";
 import { SpotExplorer } from "@/components/SpotExplorer";
 
 const DEFAULT_SPOT = "biarritz-cote-des-basques";
@@ -11,7 +12,7 @@ export default function HomePage() {
   return (
     <main id="main-content">
       <HomeHero><Suspense fallback={<FeaturedSkeleton />}><HomeFeatured /></Suspense></HomeHero>
-      <DataRibbon />
+      <OceanStory />
       <Suspense fallback={<DashboardSkeleton />}><HomeSpots /></Suspense>
       <OceanMission />
     </main>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { requireStaff } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/staff";
 import { TIMEZONE } from "@/lib/forecast";
+import { SecurityPanel } from "../../_components/SecurityPanel";
 import { PasswordChangeForm } from "../../_components/AccountForms";
 import { Badge, Card, PageSkeleton, PageTitle, PanelTitle } from "../../_components/ui";
 
@@ -47,6 +48,7 @@ async function Account() {
           <PanelTitle title="Changer le mot de passe" description="Les autres sessions ouvertes avec ce compte seront fermées." />
           <PasswordChangeForm />
         </Card>
+        <SecurityPanel />
       </div>
     </>
   );

@@ -7,9 +7,11 @@ import { ArrowRight, CheckCircle2, ChevronDown, Clock3, MapPin } from "lucide-re
 import { PageHeader } from "@/components/PageShell";
 import { Choices } from "@/components/Choices";
 import { CheckGrid, Field, FloatField, FormStep, Segmented } from "@/components/form";
-import { ACTIVITIES, CROWD_BUCKETS, CROWD_FIELDS, POLLUTIONS, PRODUCTS, SWALLOWED } from "@/lib/domain";
+import { ACTIVITIES, CROWD_BUCKETS, CROWD_FIELDS, POLLUTIONS, PRODUCTS, SWALLOWED, type SessionDoc } from "@/lib/domain";
 import { duration } from "@/lib/format";
 import { ApiError, clearFinished, getFinished, getLastPrefs, postSession, setLastPrefs } from "@/lib/outbox";
+import { QuickSessionForm, type QuickLogDraft } from "./QuickSessionForm";
+import { forgetQueuedDraft } from "@/lib/reminders";
 
 type Crowd = Record<(typeof CROWD_FIELDS)[number]["id"], string | null>;
 
@@ -21,13 +23,21 @@ const toDateInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${
 const toTimeInput = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const isInFuture = (d: Date) => d.getTime() > Date.now() + 5 * 60_000;
 
-export function SessionForm({ spots, defaultActivity }: { spots: { id: string; label: string }[]; defaultActivity: string }) {
+type SessionFormProps = { spots: { id: string; label: string }[]; defaultActivity: string; consentHealth: boolean };
+
+export function SessionForm(props: SessionFormProps) {
+  const params = useSearchParams();
+  return params.get("passee") === "1" || params.get("detail") === "1" ? <FullSessionForm {...props} /> : <QuickSessionForm {...props} />;
+}
+
+function FullSessionForm({ spots, defaultActivity }: SessionFormProps) {
   const router = useRouter();
   // « Saisir une session passée » : on ignore la session du chrono et on part d'une fiche vierge.
   const pastEntry = useSearchParams().get("passee") === "1";
   const [ready, setReady] = useState(false);
   const [clientId, setClientId] = useState("");
   const [fromChrono, setFromChrono] = useState(false);
+  const [tracking, setTracking] = useState<SessionDoc["tracking"]>();
 
   const [spotId, setSpotId] = useState("");
   const [date, setDate] = useState("");
@@ -52,17 +62,22 @@ export function SessionForm({ spots, defaultActivity }: { spots: { id: string; l
     // Préremplissage depuis le chronomètre et les choix de la dernière session (stockage local).
     const finished = pastEntry ? null : getFinished();
     const prefs = getLastPrefs();
-    const startDate = finished ? new Date(finished.startedAt) : new Date(Date.now() - 2 * 3600_000);
-    const endDate = finished ? new Date(finished.endedAt) : new Date(startDate.getTime() + 90 * 60_000);
+    let saved: QuickLogDraft | null = null;
+    try { if (!pastEntry) saved = JSON.parse(localStorage.getItem("es_quick_draft") ?? "null"); } catch { /* Aucun brouillon. */ }
+    if (saved && finished && saved.clientId !== finished.clientId) saved = null;
+    const startDate = saved ? new Date(saved.startedAt) : finished ? new Date(finished.startedAt) : new Date(Date.now() - 2 * 3600_000);
+    const endDate = saved ? new Date(saved.endedAt) : finished ? new Date(finished.endedAt) : new Date(startDate.getTime() + 90 * 60_000);
     /* eslint-disable react-hooks/set-state-in-effect */
-    setClientId(finished?.clientId ?? crypto.randomUUID());
+    setClientId(saved?.clientId ?? finished?.clientId ?? crypto.randomUUID());
     setFromChrono(Boolean(finished));
-    setSpotId(finished?.spotId ?? "");
+    setTracking(saved?.tracking ?? finished?.tracking);
+    setSpotId(saved?.spotId ?? finished?.spotId ?? "");
     setDate(toDateInput(startDate));
     setStart(toTimeInput(startDate));
     setEnd(toTimeInput(endDate));
     if (prefs.activity) setActivity(prefs.activity);
     if (prefs.products) setProducts(prefs.products);
+    if (saved) { setActivity(saved.activity); setCrowd(saved.crowd); setProducts(saved.products); setPollutions(saved.pollutions); setSwallowed(saved.swallowed); setComment(saved.comment); }
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [pastEntry]);
@@ -108,11 +123,15 @@ export function SessionForm({ spots, defaultActivity }: { spots: { id: string; l
       pollutions,
       swallowed,
       comment: comment.trim() || undefined,
+      tracking,
     };
     try {
       const result = await postSession(body);
       setLastPrefs({ activity, products });
+      forgetQueuedDraft(clientId);
       if (!pastEntry) clearFinished();
+      if (!pastEntry) localStorage.removeItem("es_quick_draft");
+      localStorage.removeItem(`es_quick_draft_${clientId}`);
       if (result.status === "sent") {
         const data = result.data as { id: string };
         toast.success("Session enregistrée", { description: "Merci : la fiche est partie à Surfrider." });

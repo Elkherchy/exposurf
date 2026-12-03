@@ -47,7 +47,7 @@ export function DemoToggle({ includeDemo, variant = "button" }: { includeDemo: b
 }
 
 /** Déconnexion : POST /api/surfrider/logout puis retour à l'écran de connexion. */
-export function LogoutButton({ className }: { className: string }) {
+export function LogoutButton({ className, iconOnly = false }: { className: string; iconOnly?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -66,13 +66,13 @@ export function LogoutButton({ className }: { className: string }) {
   }
 
   return (
-    <button type="button" onClick={logout} disabled={busy} className={className}>
+    <button type="button" onClick={logout} disabled={busy} className={className} aria-label={iconOnly ? "Déconnexion" : undefined} title={iconOnly ? "Déconnexion" : undefined}>
       {busy ? (
         <Loader2 aria-hidden="true" className="size-[18px] animate-spin text-d-subtle" />
       ) : (
         <LogOut aria-hidden="true" className="size-[18px] text-d-subtle" />
       )}
-      Déconnexion
+      {!iconOnly && "Déconnexion"}
     </button>
   );
 }

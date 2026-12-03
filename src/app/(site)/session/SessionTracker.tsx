@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@heroui/react";
+import { Button, toast } from "@heroui/react";
 import { ArrowRight, Check, LocateFixed } from "lucide-react";
 import { HeroTitle } from "@/components/Motion";
 import { PageHeader } from "@/components/PageShell";
 import { clearActive, getActive, getFinished, setActive, setFinished, type ActiveSession } from "@/lib/outbox";
+import { watchDemo } from "@/lib/ocean";
+import { saveRemoteSession } from "@/lib/reminders";
 
 interface SpotOption {
   id: string;
@@ -45,6 +47,8 @@ export function SessionTracker({ spots, initialSpot }: { spots: SpotOption[]; in
   const [position, setPosition] = useState<{ lat: number; lon: number } | null>(null);
   const [locating, setLocating] = useState<"idle" | "pending" | "denied">("idle");
   const [now, setNow] = useState(() => Date.now());
+  const [watchMode, setWatchMode] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const hasUnfiled = useSyncExternalStore(subscribe, () => getFinished() !== null, () => false);
 
   useEffect(() => {
@@ -90,17 +94,30 @@ export function SessionTracker({ spots, initialSpot }: { spots: SpotOption[]; in
   }
 
   function start() {
-    if (!spotId) return;
-    const session = { clientId: crypto.randomUUID(), spotId, startedAt: new Date().toISOString() };
+    if (!spotId || getFinished()) return;
+    const session: ActiveSession = { clientId: crypto.randomUUID(), spotId, startedAt: new Date().toISOString(), ...(watchMode ? { tracking: watchDemo(0) } : {}) };
     setActive(session);
     setActiveState(session);
     setNow(Date.now());
+    // Le chrono démarre immédiatement. Les prévisions sont ajoutées sans bloquer l'entrée dans l'eau.
+    void fetch(`/api/conditions?spot=${encodeURIComponent(spotId)}`).then((r) => r.ok ? r.json() : null).then((data) => {
+      const current = getActive();
+      if (data?.conditions && current?.clientId === session.clientId) {
+        const saved = { ...current, conditions: data.conditions };
+        setActive(saved); setActiveState(saved);
+      }
+    }).catch(() => { /* Hors ligne : les horaires et le spot restent sauvegardés. */ });
   }
 
-  function stop() {
-    if (!active) return;
-    setFinished({ ...active, endedAt: new Date().toISOString() });
+  async function stop() {
+    if (!active || finishing) return;
+    setFinishing(true);
+    const endedAt = new Date().toISOString();
+    const finished = { ...active, endedAt, ...(active.tracking?.source === "watch_demo" ? { tracking: watchDemo((Date.parse(endedAt) - Date.parse(active.startedAt)) / 1000) } : {}) };
+    setFinished(finished);
     clearActive();
+    const saved = await saveRemoteSession(finished);
+    if (!saved) toast.info("Session conservée sur cet appareil", { description: "Les rappels push seront planifiés lorsque la session aura été synchronisée avec le serveur." });
     router.push("/session/fiche");
   }
 
@@ -147,10 +164,15 @@ export function SessionTracker({ spots, initialSpot }: { spots: SpotOption[]; in
             {chrono(now - started.getTime())}
           </p>
           <p className="mt-3 text-sm text-on-stage-muted">Temps dans l’eau</p>
+          {active.conditions && <p className="mt-3 text-sm text-on-stage-muted">Conditions capturées au départ · houle {active.conditions.waveHeight ?? "—"} m · vent {active.conditions.windSpeed ?? "—"} km/h</p>}
+          {active.tracking?.source === "watch_demo" && (() => {
+            const telemetry = watchDemo((now - started.getTime()) / 1000);
+            return <div className="mt-6 rounded-xl border border-white/20 p-4"><p className="text-sm font-medium">Montre · simulation de démonstration</p><p className="mt-2 text-lg">{telemetry.phase} · {telemetry.waves} vague(s)</p><p className="mt-1 text-sm text-on-stage-muted">Rame {telemetry.paddleSeconds} s · glisse {telemetry.ridingSeconds} s</p><p className="mt-2 text-sm text-on-stage-muted">Aucun capteur connecté. Cette session sera marquée comme donnée de démo.</p></div>;
+          })()}
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row-reverse">
-          <Button onPress={stop} className="group h-14 flex-1 rounded-lg bg-on-stage text-lg font-medium text-stage hover:opacity-90">
+          <Button onPress={() => void stop()} isPending={finishing} className="group h-14 flex-1 rounded-lg bg-on-stage text-lg font-medium text-stage hover:opacity-90">
             Je sors de l’eau
             <ArrowRight aria-hidden="true" className="size-5 transition-transform duration-300 group-hover:translate-x-0.5" />
           </Button>
@@ -190,6 +212,7 @@ export function SessionTracker({ spots, initialSpot }: { spots: SpotOption[]; in
   return (
     <div>
       <PageHeader
+        eyebrow="Préparer sa sortie"
         title="Nouvelle session"
         lead="Choisissez le spot, puis lancez le chrono au moment d’entrer dans l’eau."
         actions={
@@ -212,7 +235,7 @@ export function SessionTracker({ spots, initialSpot }: { spots: SpotOption[]; in
         >
           <span>
             <span className="block font-medium">Une session terminée attend sa fiche</span>
-            <span className="block text-sm text-ink-muted">Complétez-la en 30 secondes pour Surfrider.</span>
+            <span className="block text-sm text-ink-muted">Complétez les trois cartes avant de lancer une nouvelle session.</span>
           </span>
           <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-primary-ink transition-transform duration-300 group-hover:translate-x-0.5" />
         </Link>
@@ -266,6 +289,8 @@ export function SessionTracker({ spots, initialSpot }: { spots: SpotOption[]; in
         </div>
       </fieldset>
 
+      <label className="panel mt-5 flex min-h-16 cursor-pointer items-center gap-3 p-4"><input type="checkbox" checked={watchMode} onChange={(e) => setWatchMode(e.target.checked)} className="size-5 accent-primary" /><span><span className="block font-medium">Essayer le mode montre</span><span className="block text-sm text-ink-muted">Simulation rame / glisse pour la démo. Aucun appareil connecté.</span></span></label>
+
       <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 mt-6 md:static">
         <div className="panel flex items-center justify-between gap-4 p-3 pl-5 shadow-[var(--shadow-lg)] md:border-0 md:bg-transparent md:p-0 md:shadow-none">
           <p className="min-w-0 truncate text-sm text-ink-muted">
@@ -280,7 +305,7 @@ export function SessionTracker({ spots, initialSpot }: { spots: SpotOption[]; in
           </p>
           <Button
             onPress={start}
-            isDisabled={!spotId}
+            isDisabled={!spotId || hasUnfiled}
             className="group h-12 shrink-0 rounded-lg bg-ink px-5 font-medium text-canvas hover:opacity-90"
           >
             Je vais à l’eau

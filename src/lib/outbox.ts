@@ -4,10 +4,14 @@
  *  - la file d'envoi hors ligne (sur la plage, le réseau est souvent faible).
  */
 
+import type { ConditionsSnapshot, SessionDoc } from "./domain";
+
 export interface ActiveSession {
   clientId: string;
   spotId: string;
   startedAt: string;
+  tracking?: SessionDoc["tracking"];
+  conditions?: ConditionsSnapshot;
 }
 
 export interface FinishedSession extends ActiveSession {

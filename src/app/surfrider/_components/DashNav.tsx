@@ -1,243 +1,199 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Drawer } from "@heroui/react";
 import {
-  Download,
-  Globe,
-  HeartPulse,
-  KeyRound,
-  LayoutDashboard,
-  MapIcon,
-  MapPin,
-  Megaphone,
-  Menu,
-  UserCog,
-  Users,
-  Waves,
+  BarChart3, BookOpen, Building2, ChevronDown, ChevronRight, ChevronsUpDown,
+  Download, Globe, HeartPulse, House, MapIcon, MapPin, Megaphone,
+  Menu, PanelLeft, Settings2, UserCog, Users, Waves, X,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import type { StaffRole } from "@/lib/staff";
 import { LogoutButton } from "./DashActions";
+import { SearchBox } from "./SearchBox";
+
+type Account = { name: string; email: string; role: StaffRole };
+const ROLE_LABEL: Record<StaffRole, string> = { admin: "Administrateur", analyste: "Analyste" };
+
+const MAIN_LINKS = [
+  { href: "/surfrider", label: "Accueil", Icon: House },
+  { href: "/surfrider/frequentation", label: "Analyses", Icon: BarChart3 },
+];
 
 const GROUPS = [
   {
-    title: "Espace Surfrider",
+    title: "Observation",
     items: [
-      {
-        href: "/surfrider",
-        label: "Tableau de bord",
-        Icon: LayoutDashboard,
-        exact: true,
-      },
-      { href: "/surfrider/spots", label: "Spots", Icon: MapPin },
-      { href: "/surfrider/sessions", label: "Sessions", Icon: Waves },
-      { href: "/surfrider/sante", label: "Santé", Icon: HeartPulse },
-      { href: "/surfrider/frequentation", label: "Fréquentation", Icon: Users },
-      {
-        href: "/surfrider/signalements",
-        label: "Signalements",
-        Icon: Megaphone,
-      },
-      { href: "/surfrider/exports", label: "Exports", Icon: Download },
+      { href: "/surfrider/spots", label: "Spots suivis", Icon: MapPin },
+      { href: "/surfrider/sessions", label: "Journal des sessions", Icon: Waves },
+      { href: "/surfrider/sante", label: "Santé des surfeurs", Icon: HeartPulse },
+      { href: "/surfrider/signalements", label: "Signalements", Icon: Megaphone },
     ],
   },
   {
-    title: "Compte",
+    title: "Gestion",
     items: [
-      {
-        href: "/surfrider/equipe",
-        label: "Équipe",
-        Icon: UserCog,
-        adminOnly: true,
-      },
-      { href: "/surfrider/compte", label: "Mon compte", Icon: KeyRound },
+      { href: "/surfrider/exports", label: "Exports de données", Icon: Download },
+      { href: "/surfrider/equipe", label: "Équipage", Icon: Users, adminOnly: true },
+      { href: "/surfrider/compte", label: "Mon compte", Icon: Settings2 },
     ],
   },
-  {
-    title: "Application",
-    items: [
-      { href: "/carte", label: "Carte des spots", Icon: MapIcon },
-      { href: "/", label: "Site ExpoSurf", Icon: Globe },
-    ],
-  },
-] as const;
+];
+
+const PAGE_LABELS: Record<string, string> = Object.fromEntries(
+  [...MAIN_LINKS, ...GROUPS.flatMap((group) => group.items)].map((item) => [item.href, item.label]),
+);
 
 function DashLogo() {
   return (
-    <Link href="/surfrider" className="flex items-center gap-2.5 text-d-ink">
-      <span className="flex size-9 items-center justify-center rounded-lg bg-d-blue text-white">
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
-          <path
-            d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M7 9.5C7 6.5 9.5 4 12.5 4c2 0 3.6 1 4.5 2.6-2.6-.3-4.5 1.3-4.5 3.9"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
-      <span className="leading-none">
-        <span className="block text-[17px] font-bold tracking-[-0.01em]">
-          ExpoSurf
-        </span>
-        <span className="mt-1 block text-[9px] font-medium tracking-[0.32em] text-d-subtle">
-          SURFRIDER
-        </span>
+    <Link href="/surfrider" className="dash-brand" aria-label="Écume, accueil Surfrider">
+      <span className="dash-brand-icon"><Waves aria-hidden="true" /></span>
+      <span className="dash-sidebar-copy leading-tight">
+        <span className="block text-base font-semibold tracking-[-0.025em] text-d-ink">Écume</span>
+        <span className="mt-0.5 block text-sm text-d-muted">Espace Surfrider</span>
       </span>
     </Link>
   );
 }
 
-function NavList({
-  path,
-  isAdmin,
-  onNavigate,
-}: {
-  path: string | null;
-  isAdmin: boolean;
-  onNavigate?: () => void;
-}) {
-  const isActive = (href: string, exact?: boolean) =>
-    path !== null &&
-    (exact ? path === href : path === href || path.startsWith(`${href}/`));
-
+function NavGroup({ title, compact, children }: { title: string; compact: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(true);
+  const id = useId();
   return (
-    <nav
-      aria-label="Espace Surfrider"
-      className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-5"
-    >
-      {GROUPS.map((group) => (
-        <div key={group.title}>
-          <p className="mb-2 px-3 text-[11px] font-semibold tracking-[0.06em] text-d-subtle uppercase">
-            {group.title}
-          </p>
-          <ul className="flex flex-col gap-0.5">
-            {group.items
-              .filter(
-                (item) => isAdmin || !("adminOnly" in item && item.adminOnly),
-              )
-              .map((item) => {
-                const active = isActive(
-                  item.href,
-                  "exact" in item ? item.exact : false,
-                );
-                const Icon = item.Icon;
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={onNavigate}
-                      aria-current={active ? "page" : undefined}
-                      className={`flex h-10 items-center gap-3 rounded-lg px-3 text-[14.5px] font-medium transition-colors ${
-                        active
-                          ? "bg-d-blue-soft text-d-blue shadow-[inset_3px_0_var(--d-blue)]"
-                          : "text-d-muted hover:bg-d-surface hover:text-d-ink"
-                      }`}
-                    >
-                      <Icon
-                        aria-hidden="true"
-                        className={`size-[18px] ${active ? "text-d-blue" : "text-d-subtle"}`}
-                      />
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-          </ul>
-        </div>
-      ))}
-    </nav>
-  );
-}
-
-function SidebarFooter() {
-  return (
-    <div className="border-t border-d-line px-3 py-4">
-      <LogoutButton className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-[14.5px] font-medium text-d-muted transition-colors hover:bg-d-surface hover:text-d-ink disabled:opacity-60" />
-      <p className="mt-3 px-3 text-xs text-d-subtle">
-        Surfrider Foundation Europe
-      </p>
+    <div className="dash-nav-group" role="group" aria-label={title}>
+      {!compact && (
+        <button type="button" className="dash-nav-heading" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          <span>{title}</span><ChevronDown aria-hidden="true" className="size-3.5" />
+        </button>
+      )}
+      <ul id={id} hidden={!compact && !open} className="dash-nav-group-links space-y-1">{children}</ul>
     </div>
   );
 }
 
-function SidebarView({
-  path,
-  isAdmin,
-}: {
-  path: string | null;
-  isAdmin: boolean;
+function NavList({ path, isAdmin, compact, onNavigate }: { path: string | null; isAdmin: boolean; compact: boolean; onNavigate?: () => void }) {
+  const renderLink = (item: (typeof MAIN_LINKS)[number]) => {
+    const active = item.href === "/surfrider" ? path === item.href : item.href === "/" ? path === "/" : path?.startsWith(item.href);
+    return (
+      <li key={item.href}>
+        <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
+          title={item.label} aria-label={item.label} className={`dash-nav-link ${active ? "is-active" : ""}`}>
+          <item.Icon aria-hidden="true" className="size-[19px] shrink-0" strokeWidth={1.65} />
+          <span className="dash-sidebar-copy">{item.label}</span>
+        </Link>
+      </li>
+    );
+  };
+  return (
+    <nav aria-label="Espace Surfrider" className="dash-nav">
+      <ul className="space-y-1">{MAIN_LINKS.map(renderLink)}</ul>
+      {GROUPS.map((group) => (
+        <NavGroup key={group.title} title={group.title} compact={compact}>
+          {group.items.filter((item) => isAdmin || !("adminOnly" in item && item.adminOnly)).map(renderLink)}
+        </NavGroup>
+      ))}
+      <NavGroup title="Application" compact={compact}>
+        {renderLink({ href: "/carte", label: "Carte des spots", Icon: MapIcon })}
+        {renderLink({ href: "/", label: "Site Écume", Icon: Globe })}
+      </NavGroup>
+    </nav>
+  );
+}
+
+function SidebarContent({ account, path, mobile = false, compact = false, onNavigate, onExpandSearch }: {
+  account: Account; path: string | null; mobile?: boolean; compact?: boolean; onNavigate?: () => void; onExpandSearch?: () => void;
 }) {
-  return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden h-dvh w-64 flex-col border-r border-d-line bg-d-card lg:flex">
-      <div className="flex h-16 shrink-0 items-center border-b border-d-line px-5">
-        <DashLogo />
-      </div>
-      <NavList path={path} isAdmin={isAdmin} />
-      <SidebarFooter />
-    </aside>
-  );
-}
-
-function SidebarLive({ isAdmin }: { isAdmin: boolean }) {
-  return <SidebarView path={usePathname()} isAdmin={isAdmin} />;
-}
-
-export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
-  return (
-    <Suspense fallback={<SidebarView path={null} isAdmin={isAdmin} />}>
-      <SidebarLive isAdmin={isAdmin} />
-    </Suspense>
-  );
-}
-
-function MobileMenuLive({ isAdmin }: { isAdmin: boolean }) {
-  const path = usePathname();
-  const [open, setOpen] = useState(false);
+  const initials = account.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Ouvrir le menu"
-        className="flex size-10 items-center justify-center rounded-lg border border-d-line text-d-ink lg:hidden"
-      >
-        <Menu aria-hidden="true" className="size-5" />
-      </button>
-      <Drawer.Backdrop isOpen={open} onOpenChange={setOpen}>
-        <Drawer.Content placement="left">
-          <Drawer.Dialog
-            aria-label="Menu de l’Espace Surfrider"
-            className="dash flex h-full w-72 max-w-[85vw] flex-col bg-d-card p-0"
-          >
-            <div className="flex h-16 shrink-0 items-center border-b border-d-line px-5">
-              <DashLogo />
-            </div>
-            <NavList
-              path={path}
-              isAdmin={isAdmin}
-              onNavigate={() => setOpen(false)}
-            />
-            <SidebarFooter />
-          </Drawer.Dialog>
-        </Drawer.Content>
-      </Drawer.Backdrop>
+      <div className="dash-sidebar-top">
+        <div className="flex items-center justify-between">
+          <DashLogo />
+          {mobile && <button type="button" onClick={onNavigate} aria-label="Fermer le menu" className="dash-icon-button"><X className="size-5" /></button>}
+        </div>
+        <details className="dash-organization">
+          <summary aria-label={`Organisation Surfrider, ${ROLE_LABEL[account.role]}`} title="Votre organisation" className="flex cursor-pointer items-center gap-3">
+            <span className="dash-organization-icon"><Building2 aria-hidden="true" className="size-5" strokeWidth={1.6} /></span>
+            <span className="dash-sidebar-copy min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-sm font-semibold text-d-ink">Votre organisation</span>
+              <span className="mt-1 flex items-center gap-1.5 text-xs text-d-muted"><span className="size-1.5 rounded-full bg-d-blue" />{ROLE_LABEL[account.role]}</span>
+            </span>
+            <ChevronsUpDown aria-hidden="true" className="dash-sidebar-copy size-4 text-d-muted" />
+          </summary>
+          <div className="dash-organization-menu">
+            <Link href="/surfrider/compte" onClick={onNavigate}><Settings2 className="size-4" />Paramètres du compte</Link>
+            {account.role === "admin" && <Link href="/surfrider/equipe" onClick={onNavigate}><UserCog className="size-4" />Gérer l’équipe</Link>}
+          </div>
+        </details>
+        <SearchBox compact={compact} onExpand={onExpandSearch} />
+      </div>
+      <NavList path={path} isAdmin={account.role === "admin"} compact={compact} onNavigate={onNavigate} />
+      <div className="dash-sidebar-bottom">
+        <div className="dash-sidebar-callout">
+          <span className="block text-xs text-d-muted">La surveillance continue</span>
+          <p className="mt-2 text-sm font-semibold text-d-ink">L’océan, toute l’année.</p>
+          <p className="mt-1 text-xs leading-relaxed text-d-muted">Chaque session contribue à mieux connaître nos eaux.</p>
+          <Link href="/carte" onClick={onNavigate} className="dash-primary mt-3 w-full"><MapIcon className="size-4" />Explorer la carte</Link>
+        </div>
+        <div className="dash-account-row">
+          <Link href="/surfrider/compte" onClick={onNavigate} className="dash-account-link flex min-w-0 flex-1 items-center gap-2.5" title="Mon compte" aria-label={`Mon compte, ${account.name}`}>
+            <span aria-hidden="true" className="dash-avatar">{initials}</span>
+            <span className="dash-sidebar-copy min-w-0 leading-tight">
+              <span className="block truncate text-sm font-medium text-d-ink">{account.name}</span>
+              <span className="mt-1 block truncate text-xs text-d-muted">{account.email}</span>
+            </span>
+          </Link>
+          <LogoutButton iconOnly className="dash-icon-button dash-account-logout" />
+        </div>
+      </div>
     </>
   );
 }
 
-export function MobileMenu({ isAdmin }: { isAdmin: boolean }) {
+function DashboardFrameLive({ account, notifications, children }: {
+  account: Account; notifications: React.ReactNode; children: React.ReactNode;
+}) {
+  const path = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const pageLabel = PAGE_LABELS[path] ?? "Espace Surfrider";
   return (
-    <Suspense
-      fallback={
-        <span className="flex size-10 items-center justify-center rounded-lg border border-d-line text-d-ink lg:hidden">
-          <Menu aria-hidden="true" className="size-5" />
-        </span>
-      }
-    >
-      <MobileMenuLive isAdmin={isAdmin} />
-    </Suspense>
+    <div className={`dash-workspace ${collapsed ? "dash-sidebar-collapsed" : ""}`}>
+      <a href="#dashboard-content" className="dash-skip-link">Aller au contenu</a>
+      <aside id="dashboard-sidebar" className="dash-sidebar" aria-label="Navigation principale"><SidebarContent account={account} path={path} compact={collapsed} onExpandSearch={() => setCollapsed(false)} /></aside>
+      <Drawer.Backdrop isOpen={mobileOpen} onOpenChange={setMobileOpen}>
+        <Drawer.Content placement="left">
+          <Drawer.Dialog aria-label="Menu de l’Espace Surfrider" className="dash dash-mobile-sidebar">
+            <SidebarContent account={account} path={path} mobile onNavigate={() => setMobileOpen(false)} />
+          </Drawer.Dialog>
+        </Drawer.Content>
+      </Drawer.Backdrop>
+      <div className="dash-window">
+        <header className="dash-topbar">
+          <button type="button" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? "Déployer la barre latérale" : "Réduire la barre latérale"}
+            aria-expanded={!collapsed} aria-controls="dashboard-sidebar" className="dash-icon-button dash-desktop-toggle"><PanelLeft aria-hidden="true" className="size-[19px]" strokeWidth={1.7} /></button>
+          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Ouvrir le menu" aria-expanded={mobileOpen}
+            className="dash-icon-button dash-mobile-toggle"><Menu aria-hidden="true" className="size-5" /></button>
+          <nav aria-label="Fil d’Ariane" className="min-w-0">
+            <ol className="flex items-center gap-2.5 text-sm">
+              <li className="hidden text-d-muted sm:block"><Link href="/surfrider" className="hover:text-d-blue">Écume</Link></li>
+              <li aria-hidden="true" className="hidden sm:block"><ChevronRight className="size-4 text-d-subtle" /></li>
+              <li aria-current="page" className="truncate font-medium text-d-ink">{pageLabel}</li>
+            </ol>
+          </nav>
+          {notifications}
+          <Link href="/surfrider/exports" className="dash-docs-link"><BookOpen aria-hidden="true" className="size-[19px]" strokeWidth={1.7} /><span>Données</span></Link>
+          <ThemeToggle defaultMode="light" className="ml-auto !size-8 !rounded-lg !border-transparent !text-d-muted hover:!bg-d-surface" />
+        </header>
+        <main id="dashboard-content" tabIndex={-1} className="dash-main">{children}</main>
+        <footer className="dash-footer">Écume · Surfrider Foundation Europe<span>Ensemble, observons l’océan toute l’année.</span></footer>
+      </div>
+    </div>
   );
+}
+
+export function DashboardFrame(props: { account: Account; notifications: React.ReactNode; children: React.ReactNode }) {
+  return <Suspense fallback={<div className="min-h-dvh bg-d-paper" />}><DashboardFrameLive {...props} /></Suspense>;
 }

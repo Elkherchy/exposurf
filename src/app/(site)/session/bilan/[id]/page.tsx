@@ -136,7 +136,7 @@ async function Bilan({ params }: { params: PageProps<"/session/bilan/[id]">["par
             <div className="panel flex items-start gap-3 p-5">
               <CalendarClock aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-ink-muted" />
               <p className="text-sm leading-relaxed">
-                <span className="font-medium">Suivi santé demain et dans trois jours.</span>{" "}
+                <span className="font-medium">Suivi santé à 24 h et à 48 h.</span>{" "}
                 <span className="text-ink-muted">Une question dans Mon espace : otite, gastro, irritation, ou rien à signaler. C’est la donnée qui manque le plus à Surfrider.</span>
               </p>
             </div>
@@ -145,7 +145,7 @@ async function Bilan({ params }: { params: PageProps<"/session/bilan/[id]">["par
             <p className="mb-3 text-sm font-medium">Donner envie aux autres de remplir leur fiche</p>
             <ShareLinks
               path={`/spots/${session.spotId}`}
-              text={`J’ai partagé ma session à ${spotName} avec Surfrider pour suivre la qualité de l’eau toute l’année, avec ExpoSurf`}
+              text={`J’ai partagé ma session à ${spotName} avec Surfrider pour suivre la qualité de l’eau toute l’année, avec Écume`}
             />
           </div>
           <div className="flex flex-wrap gap-2">

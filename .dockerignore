@@ -1,0 +1,16 @@
+node_modules
+.next
+dist
+.git
+.codex
+.agents
+.aws
+.vercel
+*.pem
+.env
+.env.*
+!.env.example
+*.log
+coverage
+tmp
+.DS_Store

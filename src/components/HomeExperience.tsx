@@ -1,67 +1,60 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Activity, CloudRain, Database, Droplets, MapPin, ShieldCheck, Timer, Waves, Wind } from "lucide-react";
+import { Activity, Check, Database, Droplets, MapPin, ShieldCheck, Timer, Waves } from "lucide-react";
 import type { SpotLive } from "@/lib/data";
 import { hourOf, num } from "@/lib/format";
 import { LEVEL_COPY } from "@/lib/risk";
 import { FlagMark } from "./Flag";
-import { Reveal } from "./Motion";
+import { AnimatedHero, DeviceFrame, SurfMark } from "./AnimatedHero";
 import { SwellPreview } from "./SwellPreview";
+import { OceanClosing } from "./OceanClosing";
 
 export function HomeHero({ children }: { children: ReactNode }) {
-  return (
-    <section className="ocean-hero" aria-labelledby="home-title">
-      <div className="ocean-hero-photo" aria-hidden="true" />
-      <div className="ocean-hero-grid" aria-hidden="true" />
-      <div className="ocean-container ocean-hero-inner">
-        <div className="ocean-hero-copy">
-          <Reveal className="ocean-eyebrow"><Waves size={16} aria-hidden="true" /> POUR CEUX QUI VIVENT L’OCÉAN</Reveal>
-          <h1 id="home-title" className="ocean-hero-title">
-            <span>La bonne vague.</span>
-            <span>La bonne eau.</span>
-            <span className="ocean-accent">Le bon moment.</span>
-          </h1>
-          <Reveal base={180} as="p" className="ocean-hero-description">
-            L’océan vous appelle. Avant de plonger, découvrez les conditions et la qualité de l’eau de votre spot.
-          </Reveal>
-          <Reveal base={260} className="ocean-hero-actions">
-            <a href="#explorer" className="ocean-button ocean-button-primary"><MapPin size={18} aria-hidden="true" /> Trouver mon spot</a>
-            <Link href="/carte" className="ocean-button ocean-button-glass">Explorer la carte</Link>
-          </Reveal>
-          <Reveal base={320} className="ocean-hero-note"><ShieldCheck size={16} aria-hidden="true" /> Des données ouvertes. Un océan en commun.</Reveal>
-        </div>
-        <div className="ocean-hero-preview">{children}</div>
-        <div className="ocean-hero-bottom">
-          <span>PRENDRE LA VAGUE. PRENDRE SOIN DE L’OCÉAN.</span>
-          <span className="ocean-scroll-mark" aria-hidden="true"><span /> Explorer plus bas</span>
-        </div>
-      </div>
-    </section>
-  );
+  return <AnimatedHero>{children}</AnimatedHero>;
 }
 
 export function FeaturedSpot({ live }: { live: SpotLive }) {
   const { spot, conditions: c, risk } = live;
   return (
-    <article className="ocean-live-card">
-      <div className="ocean-live-topline"><span><span className="ocean-live-dot" /> VOTRE PROCHAINE SESSION</span><Waves size={19} aria-hidden="true" /></div>
-      <p className="ocean-live-location"><MapPin size={14} aria-hidden="true" /> {spot.city} · {spot.region}</p>
-      <h2>{spot.name}</h2>
-      <div className={`ocean-risk-badge ocean-risk-${risk.level}`}><FlagMark level={risk.level} size={14} />{LEVEL_COPY[risk.level].title}</div>
-      <div className="ocean-featured-swell"><SwellPreview className="ocean-live-wave" values={c?.swell.map((point) => point.value) ?? []} /><p>HOULE PRÉVISIONNELLE · 24 H</p></div>
-      <dl className="ocean-live-metrics">
-        <div><dt><Waves size={15} aria-hidden="true" /> Houle</dt><dd>{num(c?.waveHeight ?? null)}<span> m</span></dd></div>
-        <div><dt><Droplets size={15} aria-hidden="true" /> Eau</dt><dd>{num(c?.seaTemperature ?? null)}<span> °C</span></dd></div>
-        <div><dt><Wind size={15} aria-hidden="true" /> Vent</dt><dd>{num(c?.windSpeed ?? null, 0)}<span> km/h</span></dd></div>
-      </dl>
-      <Link href={`/spots/${spot._id}`} className="ocean-button ocean-button-white">Voir les conditions du spot</Link>
-      <p className="ocean-live-updated">{c ? `Prévisions de ${hourOf(c.hour)} · actualisées chaque heure` : "Prévisions météo momentanément indisponibles"}</p>
+    <article className="replica-device-assembly" aria-label={`Votre prochain spot : ${spot.name}`}>
+      <DeviceFrame />
+      <Link href={`/spots/${spot._id}`} className="replica-screen replica-view-0" aria-label={`Consulter les conditions à ${spot.name}`}>
+        <span className="replica-island" aria-hidden="true" />
+        <div className="replica-app-header"><span>Votre prochain spot</span><Waves size={19} aria-hidden="true" /><strong>Écume</strong></div>
+        <div className="replica-app-body">
+          <div className="replica-app-tabs"><span>Conditions</span><span>24 heures</span></div>
+          <p className="replica-app-location"><MapPin size={10} aria-hidden="true" />{spot.city}</p>
+          <h2>{spot.name}</h2>
+          <div className={`ocean-risk-badge ocean-risk-${risk.level}`}><FlagMark level={risk.level} size={11} />{LEVEL_COPY[risk.level].title}</div>
+          <dl className="replica-app-stats"><div><dt>Houle</dt><dd>{num(c?.waveHeight ?? null)}<small> m</small></dd></div><div><dt>Eau</dt><dd>{num(c?.seaTemperature ?? null)}<small> °C</small></dd></div></dl>
+          <p className="replica-app-chart-label">HOULE DES 24 PROCHAINES HEURES</p>
+          <div className="replica-app-chart"><SwellPreview values={c?.swell.map((point) => point.value) ?? []} /></div>
+          <div className="replica-app-risk"><ShieldCheck size={20} aria-hidden="true" /><span>Indice de risque<strong>{risk.score} / 100</strong></span></div>
+          <p className="replica-app-time">{c ? `Prévisions de ${hourOf(c.hour)}` : "Prévisions indisponibles"}</p>
+          <span className="replica-app-cta">Voir mon spot</span>
+        </div>
+        <div className="replica-app-nav" aria-hidden="true"><span><Waves />Spots</span><span><MapPin />Carte</span><span><Timer />Session</span></div>
+        <span className="replica-screen-glare" aria-hidden="true" />
+      </Link>
+      <Link href={`/session?spot=${spot._id}`} className="replica-screen replica-view-1" aria-label={`Préparer une session à ${spot.name}`}>
+        <span className="replica-island" aria-hidden="true" />
+        <div className="replica-app-header"><span>Votre prochaine session</span><Timer size={19} aria-hidden="true" /><strong>Écume</strong></div>
+        <div className="replica-app-body replica-session-screen"><div className="replica-app-tabs"><span>Ma session</span><span>Mon suivi</span></div><p className="replica-app-location"><MapPin size={10} aria-hidden="true" />{spot.city}</p><h2>{spot.name}</h2><div className="replica-phone-timer"><Timer size={24} aria-hidden="true" /><strong>00:00</strong><span>Prêt à prendre la vague ?</span></div><div className="replica-phone-detail"><Waves size={16} aria-hidden="true" /><span>Profitez de votre session<small>Le chrono s’occupe du reste.</small></span></div><div className="replica-phone-detail"><ShieldCheck size={16} aria-hidden="true" /><span>Vos données, votre choix<small>Un profil pseudonyme suffit.</small></span></div><span className="replica-app-cta">Préparer ma session</span><p className="replica-app-time">Votre session commence quand vous le décidez.</p></div><span className="replica-screen-glare" aria-hidden="true" />
+      </Link>
+      <Link href={`/signaler?spot=${spot._id}`} className="replica-screen replica-view-2" aria-label={`Signaler une observation à ${spot.name}`}>
+        <span className="replica-island" aria-hidden="true" />
+        <div className="replica-app-header"><span>Observer pour protéger</span><ShieldCheck size={19} aria-hidden="true" /><strong>Écume</strong></div>
+        <div className="replica-app-body replica-protect-screen"><div className="replica-app-tabs"><span>Mon observation</span><span>Mon impact</span></div><p className="replica-app-location"><MapPin size={10} aria-hidden="true" />{spot.city}</p><h2>L’océan a besoin de vous.</h2><p className="replica-phone-description">Vous voyez quelque chose sur votre spot ? Chaque observation compte.</p><div className="replica-phone-detail"><MapPin size={16} aria-hidden="true" /><span>{spot.name}<small>Votre spot d’observation</small></span></div><div className="replica-phone-categories"><span>Déchets</span><span>Mousse suspecte</span><span>Rejet en mer</span><span>Eau trouble</span></div><div className="replica-phone-detail"><ShieldCheck size={19} aria-hidden="true" /><span>Une communauté qui veille<small>Partagez ce que vous observez.</small></span></div><span className="replica-app-cta">Faire un signalement</span><p className="replica-app-time">Observer aujourd’hui. Préserver demain.</p></div><span className="replica-screen-glare" aria-hidden="true" />
+      </Link>
+      <div className="replica-notification"><span><Check size={18} aria-hidden="true" /></span><div><b>Les conditions de votre spot</b><small>{LEVEL_COPY[risk.level].title} · {spot.city}</small></div></div>
+      <div className="replica-brand-tile" data-hero-traveller-source><SurfMark /></div>
+      <div className="replica-spaces-card" aria-hidden="true"><div><b>Votre océan</b><span>Trois réflexes</span></div><p className="replica-space-0"><i />Observer <small>Conditions</small></p><p className="replica-space-1"><i />Surfer <small>Sessions</small></p><p className="replica-space-2"><i />Protéger <small>Ensemble</small><Check size={12} /></p></div>
     </article>
   );
 }
 
 export function FeaturedSkeleton() {
-  return <div className="ocean-live-card ocean-live-loading" aria-label="Chargement des conditions"><Waves size={32} aria-hidden="true" /><p>À l’écoute de l’océan…</p><div className="h-7 w-52 animate-pulse rounded bg-white/10" /><div className="mt-4 h-20 w-full animate-pulse rounded bg-white/5" /></div>;
+  return <div className="replica-device-assembly replica-loading-device" aria-label="Chargement des conditions"><DeviceFrame /><div className="replica-screen"><div className="replica-app-header"><Waves size={24} aria-hidden="true" /><strong>Écume</strong></div><div className="replica-app-body"><p>À l’écoute de l’océan…</p><div className="mt-6 h-28 animate-pulse rounded-xl bg-slate-100" /><div className="mt-5 h-12 animate-pulse rounded-xl bg-slate-100" /></div></div><div className="replica-brand-tile" data-hero-traveller-source><SurfMark /></div></div>;
 }
 
 export function DataRibbon() {
@@ -90,13 +83,7 @@ export function OceanMission() {
         <div className="ocean-section-heading"><div><p className="ocean-kicker">PLUS QU’UNE PRÉVISION</p><h2 id="journey-title">À chaque session,<br /><span className="text-ink-muted">un peu plus d’impact.</span></h2></div><p>Profiter de l’océan et le protéger.<br />Deux réflexes qui vont ensemble.</p></div>
         <div className="ocean-step-grid">{STEPS.map(({ Icon, title, copy, href, label }) => <article key={title} className="ocean-step"><span className="ocean-step-icon"><Icon size={23} aria-hidden="true" /></span><h3>{title}</h3><p>{copy}</p><Link href={href}>{label}</Link></article>)}</div>
       </section>
-      <section className="ocean-container ocean-mission-wrap" aria-labelledby="mission-title">
-        <div className="ocean-mission">
-          <div className="ocean-mission-rings" aria-hidden="true"><Waves strokeWidth={1} /></div>
-          <div><p className="ocean-eyebrow">UN OCÉAN. UNE COMMUNAUTÉ.</p><h2 id="mission-title">La prochaine vague<br />commence avec vous.</h2><p>Un pseudo, votre planche et l’envie de faire la différence.<br />Rejoignez l’aventure ExpoSurf.</p><Link href="/bienvenue" className="ocean-button ocean-button-white">Créer mon profil <Waves size={18} aria-hidden="true" /></Link></div>
-          <span className="ocean-mission-caption"><CloudRain size={15} aria-hidden="true" /> Observer aujourd’hui. Préserver demain.</span>
-        </div>
-      </section>
+      <OceanClosing />
     </>
   );
 }

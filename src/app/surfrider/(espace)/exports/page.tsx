@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Exports — Espace Surfrider" };
 const REPORTS = [
   { id: "all", title: "Toutes les sessions", detail: "Une ligne par session : spot, horaires, fréquentation, produits, pollutions, conditions, risque, symptômes.", extra: {} },
   { id: "off", title: "Sessions hors saison de surveillance", detail: "D’octobre à mai, quand aucun contrôle officiel n’a lieu.", extra: { season: "off" } },
-  { id: "symptoms", title: "Sessions suivies de symptômes", detail: "Otites, gastro-entérites, irritations déclarées à J+1 ou J+3.", extra: { symptoms: "1" } },
+  { id: "symptoms", title: "Sessions suivies de symptômes", detail: "Otites, gastro-entérites, irritations déclarées à J+1 ou J+2.", extra: { symptoms: "1" } },
   { id: "real", title: "Sessions réelles uniquement", detail: "Sans les données de démonstration générées pour la Nuit de l’Info.", extra: { demo: "0" } },
 ] as const;
 
@@ -41,7 +41,7 @@ async function Gate({ searchParams }: { searchParams: PageProps<"/surfrider/expo
   const t = d.totals;
   const filtersOn = Boolean(from || to || spot);
 
-  const href = (format: "csv" | "json", extra: Record<string, string>) => {
+  const href = (format: "csv" | "json" | "pdf", extra: Record<string, string>) => {
     const p = new URLSearchParams({ format, demo: includeDemo ? "1" : "0", ...extra });
     if (from) p.set("from", from);
     if (to) p.set("to", to);
@@ -117,6 +117,8 @@ async function Gate({ searchParams }: { searchParams: PageProps<"/surfrider/expo
           { label: "Signalements", value: num(t.reports, 0) },
         ]}
       />
+
+      <Card className="mb-6 flex flex-wrap items-center justify-between gap-5 p-5 md:p-6"><div><h2 className="text-xl font-semibold text-d-ink">Rapport de plaidoyer européen</h2><p className="mt-2 max-w-xl text-sm text-d-muted">Synthèse PDF des sessions, de la pratique hivernale et des symptômes, avec effectifs et limites méthodologiques. Vos filtres de dates et de spot s’appliquent. Données réelles uniquement.</p></div><a href={href("pdf", { demo: "0" })} className={dashPrimary}><Download aria-hidden="true" className="size-4" />Générer le rapport PDF</a></Card>
 
       <Card className="overflow-hidden">
         <table className="w-full text-left text-sm">

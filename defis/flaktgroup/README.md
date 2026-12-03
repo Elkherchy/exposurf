@@ -1,45 +1,39 @@
-# Cycle de vie d’un compte — FläktGroup
+# FläktGroup — Jour 1 → Dernier jour
 
-Défi apporté par le hub EPSI Lille · Thème : ergonomie et accessibilité · Fiche du défi : lien à ajouter.
+**Écume · Équipage · Étude et développement du 3 décembre 2026.**
 
-## Ce qui est demandé
+[Fiche officielle](https://www.nuitdelinfo.com/defis/01a22cb7-8fff-70d1-80b1-32f1b9d8f2d3) · EPSI Lille · Ergonomie / Accessibilité.
 
-Gérer le cycle de vie complet d’un compte utilisateur dans l’application du sujet national, de la demande d’accès jusqu’à la fermeture. Ce n’est pas un formulaire d’inscription mais un parcours à plusieurs acteurs, où chaque étape est visible et où personne n’est oublié.
+Équipage accompagne les bénévoles et le personnel de l’Espace Surfrider, de la demande d’accès au départ. Les surfeurs gardent leur profil pseudonyme distinct.
 
-Chez FläktGroup, les RH demandent le compte, l’IT vérifie le matériel (sinon une demande d’investissement met le dossier en pause), le manager reçoit un récapitulatif. Au départ, la boîte mail est suivie pendant une durée définie et l’IT comme le manager sont relancés avant la fermeture. Avec des managers dans d’autres pays, une étape est vite oubliée.
+**Démonstration capturée : [GIF du parcours complet — 85 secondes](media/ecume-flaktgroup-demo.gif).** Les personnages sont fictifs, les opérations utilisent le moteur réel dans une base isolée.
 
-## Éléments attendus
+## Le dossier
 
-1. **Arrivée en plusieurs étapes** : demande validée par un autre rôle, décision simple (accepté, refusé, en attente), mise en pause possible.
-2. **Suivi en temps réel** : le demandeur voit à tout moment où en est sa demande (envoyée, en cours, en pause, validée).
-3. **Récapitulatif à l’activation** : résumé envoyé aux personnes concernées (identifiant, accès, prochaines étapes), puis prise en main guidée.
-4. **Départ maîtrisé** : fermeture programmée avec une échéance, choix de la durée de conservation (standard ou longue), rappel avant la fermeture définitive, logique RGPD.
-5. **Parcours accessible** : clavier, lecteur d’écran, contrastes suffisants.
-6. **Quelques lignes expliquant les choix de conception.**
-
-## Jugement
-
-Critères non détaillés. Thème ergonomie et accessibilité : la démo doit pouvoir se faire entièrement au clavier et avec VoiceOver.
-
-## Ce qu’ExpoSurf livrera
-
-Le cycle de vie des comptes de l’**Espace Surfrider** (personnel et bénévoles, administrateurs, analystes, référents d’antenne). Les surfeurs restent pseudonymes, sans e-mail ni validation.
-
-- Demande d’accès publique (`/rejoindre`) ou faite par un référent, avec un code de suivi.
-- Page de suivi en direct, file des demandes pour les administrateurs, décision accepter, refuser, mettre en attente ou en pause.
-- Compte créé par lien d’activation à usage unique, récapitulatif aux trois personnes concernées, liste de prise en main.
-- Départ planifié : accès coupé à la date prévue, conservation standard (30 jours) ou longue (90 jours, motif obligatoire), rappels à J−7 et J−1, suppression puis certificat.
-- Tableau « À faire » par personne, relances et escalade : chaque étape a toujours un responsable et une échéance.
-- Horloge de démonstration pour montrer les rappels et la fermeture en quelques secondes.
-
-## Dans ce dossier
-
-| Fichier | Contenu |
+| Document | Contenu |
 | --- | --- |
-| [`ETUDE.md`](ETUDE.md) | Étude complète : acteurs, états, données, API, écrans, accessibilité, RGPD, plan de la nuit, démo |
-| [`IDEES.md`](IDEES.md) | Toutes les idées, classées par priorité et par effort |
-| [`CHOIX-DE-CONCEPTION.md`](CHOIX-DE-CONCEPTION.md) | Texte à rendre au jury (brouillon à ajuster en fin de nuit) |
+| [ETUDE.md](ETUDE.md) | Besoin, adaptation à Écume, parcours, état réel et limites |
+| [IDEES.md](IDEES.md) | **200 idées**, 20 thèmes, priorité, effort et résultat observable |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | États, sécurité, données, routes et automatisation |
+| [BACKLOG.md](BACKLOG.md) | Livraison actuelle, prochaines améliorations et dépendances |
+| [RECETTE-ET-DEMO.md](RECETTE-ET-DEMO.md) | Tests, vérifications manuelles et présentation au jury |
+| [SOURCES.md](SOURCES.md) | Sources officielles et portée des références |
+| [CHOIX-DE-CONCEPTION.md](CHOIX-DE-CONCEPTION.md) | Explication de conception pour le rendu |
 
-## Points de départ dans ExpoSurf
+## Voir dans l’application
 
-Comptes du personnel en base (`src/lib/staff.ts`), rôles administrateur et analyste, sessions en base fermables, page Équipe (`/surfrider/equipe`). À remplacer : l’ajout direct avec mot de passe saisi par l’administrateur et la suppression immédiate d’un membre.
+- `/surfrider/connexion` : connexion par passkey ou mot de passe.
+- `/rejoindre` : demande d’accès ; `/suivi#secret` : suivi personnel actualisé.
+- `/activer#secret` : activation après validation ; `/recuperer` : récupération par e-mail configuré.
+- `/surfrider/equipe` : demandes, décisions, membres, départs, courriers et simulation.
+- `/surfrider/bienvenue` : prise en main ; `/surfrider/compte` : clés d’accès et sessions.
+
+Les fragments `#secret` sont capturés puis retirés de l’URL. Ils ne sont pas des identifiants publics. Le suivi ne donne aucun accès aux observations ou aux fonctions d’administration.
+
+## Ce qui est développé et ce qui reste à configurer
+
+Le code comprend le workflow de validation, les invitations temporaires, les passkeys, les sessions révocables, le départ avec coupure à date et le traitement des rappels/purges. Les courriers sont **simulés en local** sans fournisseur ; les invitations réelles exigent une configuration d’envoi. La simulation appelle le même moteur dans une base distincte avec une horloge propre ; elle n’accélère jamais la base ou l’authentification réelles.
+
+Avant un usage réel : configurer `AUTH_ORIGIN`, la clé d’installation et le canal d’invitation ; déployer le service `access-worker` fourni ; arrêter une politique de conservation adaptée ; terminer la recette d’accessibilité. Ce dossier ne revendique ni certification de sécurité, ni conformité WCAG/RGPD acquise, ni supériorité universelle en « 2027 ».
+
+Le catalogue propose des évolutions : ses 200 idées ne sont pas toutes implémentées. Le [backlog](BACKLOG.md) distingue les deux.

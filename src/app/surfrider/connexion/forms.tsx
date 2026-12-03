@@ -1,343 +1,62 @@
 "use client";
-
-import { useRef, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { toast } from "@heroui/react";
-import { AlertCircle, Eye, EyeOff, Loader2, LockKeyhole, Mail, UserRound } from "lucide-react";
+import { Eye, EyeOff, Fingerprint, Loader2, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
 
-const wrap =
-  "flex h-11 items-center gap-2.5 rounded-lg border border-d-line bg-d-card px-3 text-d-subtle transition-[border-color,box-shadow] focus-within:border-d-blue focus-within:ring-3 focus-within:ring-d-blue/15 has-[input[aria-invalid=true]]:border-[#c22f2f]";
-const input = "h-full min-w-0 flex-1 bg-transparent text-[15px] text-d-ink outline-none placeholder:text-d-subtle";
-const submit =
-  "inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-d-blue px-4 text-[15px] font-medium text-white shadow-[0_1px_2px_#03257920] transition-colors hover:bg-[#3f5cc0] disabled:opacity-70";
-
-function ErrorBox({ id, children }: { id: string; children: React.ReactNode }) {
-  return (
-    <div
-      id={id}
-      role="alert"
-      className="mb-5 flex items-start gap-2.5 rounded-lg border border-[#f1c9c4] bg-[#fff1ef] px-3.5 py-3 text-sm text-[#8f2f29] dark:border-[#5a2a26] dark:bg-[#2c1614] dark:text-[#f19a92]"
-    >
-      <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-      <span>{children}</span>
-    </div>
-  );
+export async function authPost(url: string, data: unknown, token?: string) {
+  const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(data), cache: "no-store" });
+  const json = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(json.error ?? "Action impossible. Réessayez dans un instant.");
+  return json;
 }
-
-function PasswordInput({
-  id,
-  name,
-  value,
-  onChange,
-  autoComplete,
-  placeholder,
-  invalid,
-  disabled,
-  inputRef,
-  describedBy,
-}: {
-  id: string;
-  name: string;
-  value: string;
-  onChange: (v: string) => void;
-  autoComplete: string;
-  placeholder: string;
-  invalid?: boolean;
-  disabled?: boolean;
-  inputRef?: React.RefObject<HTMLInputElement | null>;
-  describedBy?: string;
-}) {
+export function SecretField({ value, onChange, id, label = "Mot de passe", auto = "current-password" }: { value: string; onChange: (v: string) => void; id: string; label?: string; auto?: string }) {
   const [visible, setVisible] = useState(false);
-  const [caps, setCaps] = useState(false);
-  return (
-    <>
-      <div className={wrap}>
-        <LockKeyhole aria-hidden="true" className="size-[18px] shrink-0" />
-        <input
-          ref={inputRef}
-          id={id}
-          name={name}
-          type={visible ? "text" : "password"}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          autoComplete={autoComplete}
-          maxLength={128}
-          placeholder={placeholder}
-          required
-          disabled={disabled}
-          aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          onKeyDown={(e) => setCaps(e.getModifierState("CapsLock"))}
-          onKeyUp={(e) => setCaps(e.getModifierState("CapsLock"))}
-          onBlur={() => setCaps(false)}
-          className={input}
-        />
-        <button
-          type="button"
-          onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-          aria-pressed={visible}
-          disabled={disabled}
-          className="-mr-1 flex size-8 items-center justify-center rounded-md text-d-subtle transition-colors hover:text-d-ink"
-        >
-          {visible ? <EyeOff aria-hidden="true" className="size-[18px]" /> : <Eye aria-hidden="true" className="size-[18px]" />}
-        </button>
-      </div>
-      {caps && (
-        <p role="status" className="mt-1.5 text-xs text-[#805c24] dark:text-[#e8c27a]">
-          Le verrouillage des majuscules est activé.
-        </p>
-      )}
-    </>
-  );
+  return <div><label htmlFor={id}>{label}</label><div className="auth-field"><LockKeyhole aria-hidden="true" /><input id={id} name={id} value={value} onChange={(e) => onChange(e.target.value)} type={visible ? "text" : "password"} autoComplete={auto} maxLength={128} required /><button type="button" aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}</button></div></div>;
 }
-
-export function LoginForm({
-  next,
-  initialError,
-  demo,
-  lockMinutes,
-  maxFailures,
-}: {
-  next: string;
-  initialError?: string;
-  demo: { email: string; password: string } | null;
-  lockMinutes: number;
-  maxFailures: number;
-}) {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState(initialError);
-  const [pending, setPending] = useState(false);
-  const [help, setHelp] = useState(false);
-  const passwordRef = useRef<HTMLInputElement>(null);
-
-  async function submitForm(event: React.FormEvent) {
-    event.preventDefault();
-    if (!email.trim() || !password) {
-      setError("Saisissez votre e-mail et votre mot de passe.");
-      return;
-    }
-    setPending(true);
-    setError(undefined);
-    try {
-      const response = await fetch("/api/surfrider/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, next }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setError(data.error ?? "Connexion impossible.");
-        setPassword("");
-        passwordRef.current?.focus();
-        setPending(false);
-        return;
-      }
-      toast.success(`Bienvenue ${data.name}`);
-      router.replace(data.next ?? next);
-      router.refresh();
-    } catch {
-      setError("Pas de réseau : la connexion n’a pas pu aboutir. Réessayez dans un instant.");
-      setPending(false);
-    }
-  }
-
-  return (
-    <>
-      <h1 className="text-[1.5rem] leading-tight font-semibold tracking-[-0.01em] text-d-navy">Connexion</h1>
-      <p className="mt-1.5 mb-6 text-sm text-d-muted">Espace réservé à l’équipe Surfrider.</p>
-
-      {error && <ErrorBox id="login-error">{error}</ErrorBox>}
-
-      <form
-        method="post"
-        action="/api/surfrider/login"
-        onSubmit={submitForm}
-        noValidate
-        aria-describedby={error ? "login-error" : undefined}
-        className="flex flex-col gap-4"
-      >
-        <input type="hidden" name="next" value={next} />
-        <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-d-ink">
-            Adresse e-mail
-          </label>
-          <div className={wrap}>
-            <Mail aria-hidden="true" className="size-[18px] shrink-0" />
-            <input
-              id="email"
-              name="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              maxLength={254}
-              placeholder="prenom.nom@surfrider.eu"
-              required
-              autoFocus
-              disabled={pending}
-              aria-invalid={Boolean(error) || undefined}
-              className={input}
-            />
-          </div>
-        </div>
-
-        <div>
-          <div className="mb-1.5 flex items-center justify-between gap-3">
-            <label htmlFor="password" className="text-sm font-medium text-d-ink">
-              Mot de passe
-            </label>
-            <button
-              type="button"
-              onClick={() => setHelp((v) => !v)}
-              aria-expanded={help}
-              className="text-xs font-medium text-d-blue hover:underline"
-            >
-              Mot de passe oublié ?
-            </button>
-          </div>
-          <PasswordInput
-            id="password"
-            name="password"
-            value={password}
-            onChange={setPassword}
-            autoComplete="current-password"
-            placeholder="Votre mot de passe"
-            invalid={Boolean(error)}
-            disabled={pending}
-            inputRef={passwordRef}
-          />
-          {help && (
-            <p role="status" className="mt-2 text-xs text-d-muted">
-              Demandez à un administrateur de l’Espace Surfrider de recréer votre accès depuis la page Équipe.
-            </p>
-          )}
-        </div>
-
-        <button type="submit" disabled={pending} className={`${submit} mt-2`}>
-          {pending && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
-          {pending ? "Connexion…" : "Se connecter"}
-        </button>
-        <p className="text-center text-xs text-d-subtle">
-          Après {maxFailures} essais ratés, le compte est verrouillé {lockMinutes} minutes.
-        </p>
-      </form>
-
-      {demo && (
-        <div className="mt-6 rounded-lg border border-d-line bg-d-surface p-3.5 text-xs text-d-muted">
-          <p className="font-medium text-d-ink">Compte de démonstration (Nuit de l’Info)</p>
-          <p className="mt-1 font-mono break-all">
-            {demo.email} / {demo.password}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setEmail(demo.email);
-              setPassword(demo.password);
-              setError(undefined);
-            }}
-            className="mt-2 font-medium text-d-blue hover:underline"
-          >
-            Remplir les champs
-          </button>
-        </div>
-      )}
-    </>
-  );
+export function AuthMessage({ message, success = false }: { message?: string; success?: boolean }) {
+  return message ? <p className={success ? "auth-success" : "auth-error"} role={success ? "status" : "alert"}>{message}</p> : null;
 }
-
-/** Premier lancement : création du compte administrateur (seulement si la base n'a aucun compte). */
-export function SetupForm() {
-  const router = useRouter();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState<string>();
-  const [pending, setPending] = useState(false);
-
-  async function submitForm(event: React.FormEvent) {
-    event.preventDefault();
-    if (password !== confirm) return setError("Les deux mots de passe ne correspondent pas.");
-    if (password.length < 12) return setError("Le mot de passe doit contenir au moins 12 caractères.");
-    setPending(true);
-    setError(undefined);
-    try {
-      const response = await fetch("/api/surfrider/setup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        setError(data.details?.[0]?.message ?? data.error ?? "Création impossible.");
-        setPending(false);
-        return;
-      }
-      toast.success("Compte administrateur créé");
-      router.replace("/surfrider");
-      router.refresh();
-    } catch {
-      setError("Pas de réseau : réessayez dans un instant.");
-      setPending(false);
-    }
+export function LoginForm({ next, initialError, demo }: { next: string; initialError?: string; demo: { email: string; password: string } | null }) {
+  const router = useRouter(); const [email, setEmail] = useState(""); const [password, setPassword] = useState("");
+  const [error, setError] = useState(initialError); const [pending, setPending] = useState("");
+  async function signIn(e: React.FormEvent) {
+    e.preventDefault(); setError(undefined); setPending("password");
+    try { const d = await authPost("/api/surfrider/login", { email, password, next }); router.replace(d.next); router.refresh(); }
+    catch (e) { setError((e as Error).message); setPending(""); }
   }
-
-  return (
-    <>
-      <h1 className="text-[1.5rem] leading-tight font-semibold tracking-[-0.01em] text-d-navy">Activer l’Espace Surfrider</h1>
-      <p className="mt-1.5 mb-6 text-sm text-d-muted">
-        Aucun compte n’existe encore. Créez le compte administrateur : il pourra ensuite inviter l’équipe.
-      </p>
-      {error && <ErrorBox id="setup-error">{error}</ErrorBox>}
-      <form onSubmit={submitForm} noValidate aria-describedby={error ? "setup-error" : undefined} className="flex flex-col gap-4">
-        <div>
-          <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-d-ink">
-            Nom complet
-          </label>
-          <div className={wrap}>
-            <UserRound aria-hidden="true" className="size-[18px] shrink-0" />
-            <input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required className={input} />
-          </div>
-        </div>
-        <div>
-          <label htmlFor="setup-email" className="mb-1.5 block text-sm font-medium text-d-ink">
-            Adresse e-mail
-          </label>
-          <div className={wrap}>
-            <Mail aria-hidden="true" className="size-[18px] shrink-0" />
-            <input
-              id="setup-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="username"
-              required
-              className={input}
-            />
-          </div>
-        </div>
-        <div>
-          <label htmlFor="setup-password" className="mb-1.5 block text-sm font-medium text-d-ink">
-            Mot de passe (12 caractères minimum)
-          </label>
-          <PasswordInput id="setup-password" name="password" value={password} onChange={setPassword} autoComplete="new-password" placeholder="Choisissez un mot de passe" />
-        </div>
-        <div>
-          <label htmlFor="setup-confirm" className="mb-1.5 block text-sm font-medium text-d-ink">
-            Confirmer le mot de passe
-          </label>
-          <PasswordInput id="setup-confirm" name="confirm" value={confirm} onChange={setConfirm} autoComplete="new-password" placeholder="Retapez-le" />
-        </div>
-        <button type="submit" disabled={pending} className={`${submit} mt-2`}>
-          {pending && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
-          Créer le compte administrateur
-        </button>
-      </form>
-    </>
-  );
+  async function passkey() {
+    setError(undefined); setPending("passkey");
+    try {
+      const webauthn = await import("@simplewebauthn/browser");
+      if (!webauthn.browserSupportsWebAuthn()) throw new Error("Votre navigateur ne prend pas en charge les clés d’accès. Connectez-vous avec votre mot de passe.");
+      const optionsJSON = await authPost("/api/surfrider/passkeys/options", {});
+      const response = await webauthn.startAuthentication({ optionsJSON });
+      const d = await authPost("/api/surfrider/passkeys/verify", { response, next }); router.replace(d.next); router.refresh();
+    } catch (e) { setError((e as Error).name === "NotAllowedError" ? "La connexion par clé a été annulée. Vous pouvez réessayer ou utiliser votre mot de passe." : (e as Error).message); setPending(""); }
+  }
+  return <><span className="auth-eyebrow"><ShieldCheck size={14} aria-hidden="true" /> ESPACE SURFRIDER</span><h1>Bienvenue à bord.</h1><p className="auth-description">Retrouvez votre espace personnel.</p>
+    <button onClick={passkey} disabled={Boolean(pending)} className="auth-passkey">{pending === "passkey" ? <Loader2 className="auth-loading" aria-hidden="true" /> : <Fingerprint aria-hidden="true" />}Se connecter avec une clé d’accès</button>
+    <div className="auth-divider">ou avec votre e-mail</div><AuthMessage message={error} />
+    <form className="auth-form" onSubmit={signIn} method="post" action="/api/surfrider/login"><input type="hidden" name="next" value={next} /><div><label htmlFor="email">Adresse e-mail</label><div className="auth-field"><Mail aria-hidden="true" /><input id="email" name="email" type="email" autoComplete="username webauthn" required maxLength={254} placeholder="vous@association.org" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} /></div></div>
+    <SecretField id="password" value={password} onChange={setPassword} /><div className="auth-label-row"><span className="auth-hint">Votre accès reste personnel.</span><Link href="/recuperer" className="auth-text-link">Mot de passe oublié ?</Link></div>
+    <button type="submit" disabled={Boolean(pending)} className="auth-primary">{pending === "password" && <Loader2 className="auth-loading" aria-hidden="true" />}Retrouver mon espace</button></form>
+    <div className="auth-join"><span>Vous rejoignez l’équipe ?</span><Link href="/rejoindre">Demander un accès</Link></div>
+    {demo && <div className="auth-success auth-demo"><strong>Démonstration locale</strong><button className="auth-text-link" aria-label="Utiliser le compte de démonstration" type="button" onClick={() => { setEmail(demo.email); setPassword(demo.password); }}>Utiliser le compte</button></div>}
+  </>;
+}
+export function SetupForm({ requiresKey }: { requiresKey: boolean }) {
+  const router = useRouter(); const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [password, setPassword] = useState(""); const [confirm, setConfirm] = useState(""); const [setupKey, setSetupKey] = useState(""); const [pending, setPending] = useState(false); const [error, setError] = useState<string>();
+  async function submit(e: React.FormEvent) {
+    e.preventDefault(); if (password !== confirm) return setError("Les deux phrases secrètes ne correspondent pas.");
+    setPending(true); setError(undefined);
+    try { await authPost("/api/surfrider/setup", { name, email, password, setupKey }); router.replace("/surfrider/compte"); router.refresh(); }
+    catch (e) { setError((e as Error).message); setPending(false); }
+  }
+  return <><span className="auth-eyebrow">LE PREMIER MEMBRE</span><h1>Ouvrons l’horizon.</h1><p className="auth-description">Créez le compte responsable de l’espace. Vous pourrez ensuite accueillir votre équipe.</p><AuthMessage message={error} /><form className="auth-form" onSubmit={submit}>
+    <div><label htmlFor="setup-name">Votre nom</label><div className="auth-field"><UserRound aria-hidden="true" /><input id="setup-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required /></div></div>
+    <div><label htmlFor="setup-email">Votre e-mail</label><div className="auth-field"><Mail aria-hidden="true" /><input id="setup-email" autoComplete="username" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} required /></div></div>
+    <SecretField id="setup-password" value={password} onChange={setPassword} auto="new-password" label="Phrase secrète (15 caractères minimum)" /><SecretField id="setup-confirm" value={confirm} onChange={setConfirm} auto="new-password" label="Confirmer votre phrase secrète" />
+    {requiresKey && <SecretField id="setup-key" value={setupKey} onChange={setSetupKey} auto="off" label="Clé d’installation fournie par le responsable" />}
+    <button className="auth-primary" disabled={pending}>{pending && <Loader2 className="auth-loading" aria-hidden="true" />}Créer mon espace</button></form></>;
 }

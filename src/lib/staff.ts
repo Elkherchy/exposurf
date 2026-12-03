@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Db } from "mongodb";
 import { getDb } from "./mongodb";
+import { accessAllowed, type AccessStatus } from "./lifecycle-policy";
 import { hashPassword, newSessionToken, passwordProblem, tokenDigest, verifyPassword } from "./password";
 
 /**
@@ -23,18 +24,42 @@ export interface StaffDoc {
   lockedUntil?: Date;
   createdAt: Date;
   lastLoginAt?: Date;
+  status?: AccessStatus; // absent = active for existing accounts
+  authVersion?: number;
+  lifecycleVersion?: number;
+  antenna?: string;
+  locale?: "fr" | "en";
+  timeZone?: string;
+  requestedBy?: string;
+  ownerId?: string;
+  managerId?: string;
+  activationSummaryPending?: boolean;
+  dueAt?: Date;
+  note?: string;
+  reviewAt?: Date;
+  trackingDigest?: string;
+  trackingExpiresAt?: Date;
+  invitation?: { digest: string; expiresAt: Date };
+  recovery?: { digest: string; expiresAt: Date };
+  events?: { at: Date; type: string; actor: string; note?: string }[];
+  onboarding?: string[];
+  departure?: { leaveAt: Date; purgeAt: Date; days: 30 | 90; reason: string; successorId: string; plannedBy: string; j7?: boolean; j1?: boolean };
+  purgeLeaseUntil?: Date;
 }
 
-interface StaffSessionDoc {
+export interface StaffSessionDoc {
   _id: string; // empreinte SHA-256 du jeton (le jeton lui-même n'est jamais stocké)
   staffId: string;
   createdAt: Date;
   expiresAt: Date;
   userAgent?: string;
+  lastSeenAt?: Date;
+  authVersion?: number;
+  method?: "password" | "passkey";
 }
 
 /** Ce que l'application manipule : jamais le hachage ni le sel. */
-export type Staff = Pick<StaffDoc, "_id" | "email" | "name" | "role" | "createdAt" | "lastLoginAt">;
+export type Staff = Pick<StaffDoc, "_id" | "email" | "name" | "role" | "createdAt" | "lastLoginAt" | "status" | "antenna" | "dueAt" | "departure" | "onboarding" | "lifecycleVersion" | "authVersion">;
 
 export const SESSION_HOURS = 12;
 export const LOCKOUT = { maxFailures: 5, minutes: 15 };
@@ -47,6 +72,13 @@ const safe = (doc: StaffDoc): Staff => ({
   role: doc.role,
   createdAt: doc.createdAt,
   lastLoginAt: doc.lastLoginAt,
+  status: doc.status ?? "active",
+  antenna: doc.antenna,
+  dueAt: doc.dueAt,
+  departure: doc.departure,
+  onboarding: doc.onboarding,
+  lifecycleVersion: doc.lifecycleVersion ?? 0,
+  authVersion: doc.authVersion ?? 0,
 });
 
 let indexesReady: Promise<void> | null = null;
@@ -70,7 +102,7 @@ async function cols() {
 
 export async function countStaff() {
   const { staff } = await cols();
-  return staff.countDocuments();
+  return staff.countDocuments({ role: "admin", $or: [{ status: "active" }, { status: { $exists: false } }] });
 }
 
 export class StaffError extends Error {
@@ -96,6 +128,8 @@ export async function createStaff(input: { email: string; name: string; role: St
     passwordHash: hash,
     passwordSalt: salt,
     failedAttempts: 0,
+    status: "active",
+    authVersion: 0,
     createdAt: new Date(),
   };
   try {
@@ -119,33 +153,37 @@ export async function verifyCredentials(email: string, password: string): Promis
   const { staff } = await cols();
   const now = new Date();
   const doc = await staff.findOne({ emailNormalized: normalizeEmail(email) });
-  if (!doc) {
+  if (!doc || !accessAllowed(doc, now)) {
     await hashPassword(password); // même durée de calcul qu'un compte existant
     return { ok: false, reason: "invalid" };
   }
   if (doc.lockedUntil && doc.lockedUntil > now) return { ok: false, reason: "locked", lockedUntil: doc.lockedUntil };
 
   if (!(await verifyPassword(password, doc.passwordHash, doc.passwordSalt))) {
-    const failures = (doc.failedAttempts ?? 0) + 1;
+    const failed = await staff.findOneAndUpdate({ _id: doc._id }, { $inc: { failedAttempts: 1 } }, { returnDocument: "after" });
+    const failures = failed?.failedAttempts ?? LOCKOUT.maxFailures;
     const lock = failures >= LOCKOUT.maxFailures;
     const lockedUntil = new Date(now.getTime() + LOCKOUT.minutes * 60_000);
-    await staff.updateOne(
-      { _id: doc._id },
-      lock ? { $set: { failedAttempts: 0, lockedUntil } } : { $set: { failedAttempts: failures }, $unset: { lockedUntil: "" } },
-    );
+    if (lock) await staff.updateOne({ _id: doc._id }, { $set: { lockedUntil } });
     return lock ? { ok: false, reason: "locked", lockedUntil } : { ok: false, reason: "invalid" };
   }
 
+  if (!doc.passwordHash.startsWith("scrypt-v2$")) {
+    const upgraded = await hashPassword(password);
+    await staff.updateOne({ _id: doc._id, passwordHash: doc.passwordHash }, { $set: { passwordHash: upgraded.hash, passwordSalt: upgraded.salt } });
+  }
   await staff.updateOne({ _id: doc._id }, { $set: { failedAttempts: 0, lastLoginAt: now }, $unset: { lockedUntil: "" } });
   return { ok: true, staff: safe({ ...doc, lastLoginAt: now }) };
 }
 
-export async function createSession(staffId: string, userAgent?: string): Promise<{ token: string; expiresAt: Date }> {
-  const { sessions } = await cols();
+export async function createSession(staffId: string, userAgent?: string, method: "password" | "passkey" = "password", expectedAuthVersion?: number): Promise<{ token: string; expiresAt: Date }> {
+  const { staff, sessions } = await cols();
+  const owner = await staff.findOne({ _id: staffId });
+  if (!owner || !accessAllowed(owner) || (expectedAuthVersion !== undefined && (owner.authVersion ?? 0) !== expectedAuthVersion)) throw new Error("Accès désactivé");
   const token = newSessionToken();
   const now = new Date();
   const expiresAt = new Date(now.getTime() + SESSION_HOURS * 3600_000);
-  await sessions.insertOne({ _id: tokenDigest(token), staffId, createdAt: now, expiresAt, userAgent: userAgent?.slice(0, 200) });
+  await sessions.insertOne({ _id: tokenDigest(token), staffId, createdAt: now, lastSeenAt: now, authVersion: owner.authVersion ?? 0, method, expiresAt, userAgent: userAgent?.slice(0, 200) });
   return { token, expiresAt };
 }
 
@@ -155,7 +193,11 @@ export async function staffFromToken(token: string | undefined): Promise<Staff |
   const session = await sessions.findOne({ _id: tokenDigest(token), expiresAt: { $gt: new Date() } });
   if (!session) return null;
   const doc = await staff.findOne({ _id: session.staffId });
-  return doc ? safe(doc) : null;
+  if (!doc || !accessAllowed(doc) || (session.authVersion ?? 0) !== (doc.authVersion ?? 0)) return null;
+  const lastSeen = session.lastSeenAt ?? session.createdAt;
+  if (Date.now() - lastSeen.getTime() > 30 * 60_000) return null;
+  if (Date.now() - lastSeen.getTime() > 60_000) await sessions.updateOne({ _id: session._id }, { $set: { lastSeenAt: new Date() } });
+  return safe(doc);
 }
 
 export async function deleteSession(token: string | undefined) {
@@ -192,6 +234,8 @@ export async function changePassword(id: string, current: string, next: string, 
   const problem = passwordProblem(next);
   if (problem) throw new StaffError("invalid-password", problem);
   const { hash, salt } = await hashPassword(next);
-  await staff.updateOne({ _id: id }, { $set: { passwordHash: hash, passwordSalt: salt } });
+  const changed = await staff.findOneAndUpdate({ _id: id, passwordHash: doc.passwordHash }, { $set: { passwordHash: hash, passwordSalt: salt }, $inc: { authVersion: 1 } }, { returnDocument: "after" });
+  if (!changed) throw new StaffError("invalid-password", "Le compte a changé. Reconnectez-vous.");
+  if (keepToken) await sessions.updateOne({ _id: tokenDigest(keepToken), staffId: id }, { $set: { authVersion: changed.authVersion } });
   await sessions.deleteMany({ staffId: id, ...(keepToken ? { _id: { $ne: tokenDigest(keepToken) } } : {}) });
 }

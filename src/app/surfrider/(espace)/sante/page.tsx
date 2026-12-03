@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { includeDemoPref, requireStaff } from "@/lib/auth";
 import { getDashboard, requestTime } from "@/lib/data";
 import { num, percent } from "@/lib/format";
+import { OceanImpact } from "../../_components/OceanImpact";
 import { Bars, Card, DemoNotice, PageSkeleton, PageTitle, PanelTitle, QualityBadge, StatStrip } from "../../_components/ui";
 
 export const metadata: Metadata = { title: "Santé — Espace Surfrider" };
@@ -33,16 +34,17 @@ async function Gate() {
       <PageTitle
         title="Santé des surfeurs"
         subtitle="Surfrider Foundation"
-        description="Les symptômes déclarés à J+1 et J+3 par les surfeurs qui ont accepté le suivi santé. Données de santé, partagées sans identifiant."
+        description="Les symptômes déclarés à J+1 et J+2 par les surfeurs qui ont accepté le suivi santé. Données de santé, partagées sans identifiant."
         actions={
           <DemoToggle includeDemo={includeDemo} />
         }
       />
       <DemoNotice demo={t.demoSessions} total={t.sessions} includeDemo={includeDemo} />
+      <OceanImpact data={d.ocean} healthOnly />
 
       <StatStrip
         items={[
-          { label: "Sessions suivies", value: num(t.followedUp, 0), note: "Réponse à J+1 ou J+3" },
+          { label: "Sessions suivies", value: num(t.followedUp, 0), note: "Réponse à J+1 ou J+2" },
           { label: "Avec symptômes", value: num(t.withSymptoms, 0), note: percent(t.followedUp ? t.withSymptoms / t.followedUp : 0) },
           { label: "Consultation médicale", value: num(d.sawDoctor, 0), note: "Déclarée par le surfeur" },
           { label: "Taux de suivi", value: percent(t.sessions ? t.followedUp / t.sessions : 0), note: "Des sessions partagées" },

@@ -7,7 +7,8 @@ import { POLLUTIONS, labelOf } from "@/lib/domain";
 import { shortDay } from "@/lib/format";
 import { LEVEL_COPY } from "@/lib/risk";
 import { FlagMark } from "@/components/Flag";
-import { PageHeader, PageShell, SectionHeader, Skeleton, secondaryButton } from "@/components/PageShell";
+import { PageHeader, PageShell, Skeleton, secondaryButton } from "@/components/PageShell";
+import { ContentCard } from "@/components/InteriorContent";
 import { MapView, type MapSpot } from "./MapView";
 
 export const metadata: Metadata = { title: "Carte" };
@@ -16,6 +17,7 @@ export default function MapPage() {
   return (
     <PageShell>
       <PageHeader
+        eyebrow="Explorer le littoral"
         title="Carte des spots"
         lead="Le niveau de risque de chaque spot et les pollutions signalées par les surfeurs cette semaine. Zoomez pour voir la houle."
         actions={
@@ -53,8 +55,8 @@ async function MapContent() {
   }));
 
   return (
-    <div className="flex flex-col gap-14">
-      <div>
+    <div className="interior-content-stack">
+      <ContentCard id="spot-map" title="Les spots sur la carte">
         <div className="panel overflow-hidden p-1.5">
           <MapView spots={spots} />
         </div>
@@ -68,10 +70,9 @@ async function MapContent() {
             </li>
           ))}
         </ul>
-      </div>
+      </ContentCard>
 
-      <section aria-labelledby="reports-title">
-        <SectionHeader id="reports-title" title="Signalements" description="Les 7 derniers jours, du plus récent au plus ancien." />
+      <ContentCard id="reports" title="Signalements" description="Les 7 derniers jours, du plus récent au plus ancien.">
         {realReports.length === 0 ? (
           <div className="panel p-6">
             <p className="font-medium">Aucun signalement cette semaine</p>
@@ -93,7 +94,7 @@ async function MapContent() {
             ))}
           </ul>
         )}
-      </section>
+      </ContentCard>
     </div>
   );
 }

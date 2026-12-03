@@ -16,6 +16,7 @@ export default function WelcomePage() {
   return (
     <PageShell>
       <PageHeader
+        eyebrow="Rejoindre la communauté"
         title="Créer mon profil"
         lead="Avant d’aller à l’eau, voyez le risque de pollution du spot. Après, votre session part à Surfrider Foundation pour réclamer une surveillance de l’eau toute l’année, pas seulement l’été."
       />

@@ -4,6 +4,8 @@ import { collections } from "@/lib/data";
 import { profileInput, profilePatch, type UserDoc } from "@/lib/domain";
 import { UID_COOKIE, getCurrentUserId, uidCookieOptions } from "@/lib/auth";
 import { fail, invalid, json, readJson } from "@/lib/api";
+import { cancelSessionReminders, reconcileUserReminders } from "@/lib/push";
+import { pushStore } from "@/lib/push-store";
 
 /** Créer son profil pseudonyme (US01). */
 export async function POST(request: Request) {
@@ -29,6 +31,8 @@ export async function PATCH(request: Request) {
   const { users } = await collections();
   const result = await users.updateOne({ _id: uid }, { $set: { ...parsed.data, consentAt: new Date() } });
   if (result.matchedCount === 0) return fail(404, "Profil introuvable");
+  if (parsed.data.consentHealth === false) await cancelSessionReminders(uid, undefined, ["health_24h", "health_48h"], undefined, "consent_withdrawn");
+  if (parsed.data.consentHealth === true) await reconcileUserReminders({ _id: uid, consentHealth: true });
   return json({ ok: true });
 }
 
@@ -38,10 +42,15 @@ export async function DELETE() {
   if (!uid) return fail(401, "Aucun profil sur cet appareil");
 
   const { users, sessions, reports } = await collections();
+  const push = await pushStore();
   const [deletedSessions] = await Promise.all([
     sessions.deleteMany({ userId: uid }),
     reports.deleteMany({ userId: uid }),
     users.deleteOne({ _id: uid }),
+    push.devices.deleteMany({ userId: uid }),
+    push.jobs.deleteMany({ userId: uid }),
+    push.deliveries.deleteMany({ userId: uid }),
+    push.drafts.deleteMany({ userId: uid }),
   ]);
 
   (await cookies()).delete(UID_COOKIE);

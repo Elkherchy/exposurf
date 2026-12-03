@@ -59,7 +59,7 @@ export function OnboardingForm() {
     event.preventDefault();
     const local: Record<string, string> = {};
     if (pseudo.trim().length < 2) local.pseudo = "Choisissez un pseudo d’au moins 2 caractères.";
-    if (!consentResearch) local.consentResearch = "Ce partage est le cœur d’ExpoSurf : activez-le pour continuer.";
+    if (!consentResearch) local.consentResearch = "Ce partage est le cœur d’Écume : activez-le pour continuer.";
     setErrors(local);
     if (Object.keys(local).length) return;
 
@@ -123,7 +123,7 @@ export function OnboardingForm() {
             isSelected={consentHealth}
             onChange={setConsentHealth}
             title="Suivi santé après la session"
-            detail="Facultatif. Une question à J+1 et J+3 : otite, gastro, irritation. Donnée de santé, modifiable à tout moment."
+            detail="Facultatif. Une question à J+1 et J+2 : otite, gastro, irritation. Donnée de santé, modifiable à tout moment."
           />
         </div>
         {errors.consentResearch && (

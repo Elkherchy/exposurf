@@ -4,6 +4,7 @@ import { getDb } from "./mongodb";
 import { tryRawForecast } from "./conditions";
 import { summarize, TIMEZONE, type Conditions } from "./forecast";
 import { computeRisk, type Risk } from "./risk";
+import { buildOceanImpact, communityAlert, dueHealthCheck, type OceanImpact } from "./ocean";
 import {
   ACTIVITIES,
   CROWD_FIELDS,
@@ -46,6 +47,7 @@ export interface SpotLive {
   spot: SpotDoc;
   conditions: Conditions | null;
   risk: Risk;
+  communityAlert: ReturnType<typeof communityAlert>;
 }
 
 export async function getSpots(): Promise<SpotDoc[]> {
@@ -59,10 +61,12 @@ export async function getSpot(id: string): Promise<SpotDoc | null> {
 }
 
 export async function getSpotLive(spot: SpotDoc, now: Date): Promise<SpotLive> {
-  const { reports } = await collections();
-  const [raw, recentReports] = await Promise.all([
+  const { reports, sessions } = await collections();
+  const [raw, recentReports, reportList, sessionReports] = await Promise.all([
     tryRawForecast(spot.lat, spot.lon),
     reports.countDocuments({ spotId: spot._id, createdAt: { $gte: new Date(now.getTime() - 2 * DAY) } }),
+    reports.find({ spotId: spot._id, demo: { $ne: true }, createdAt: { $gte: new Date(now.getTime() - 12 * HOUR), $lte: now } }).toArray(),
+    sessions.find({ spotId: spot._id, demo: { $ne: true }, "pollutions.0": { $exists: true }, endedAt: { $gte: new Date(now.getTime() - 12 * HOUR), $lte: now } }, { projection: { _id: 1, userId: 1, pollutions: 1, endedAt: 1 } }).toArray(),
   ]);
   const conditions = raw ? summarize(raw, now) : null;
   const risk = computeRisk({
@@ -70,7 +74,7 @@ export async function getSpotLive(spot: SpotDoc, now: Date): Promise<SpotLive> {
     quality: spot.qsb.quality,
     recentReports,
   });
-  return { spot, conditions, risk };
+  return { spot, conditions, risk, communityAlert: communityAlert([...reportList, ...sessionReports.map((s) => ({ _id: s._id, userId: s.userId, createdAt: s.endedAt, types: s.pollutions }))], now) };
 }
 
 export async function getSpotsLive(now: Date): Promise<SpotLive[]> {
@@ -93,7 +97,7 @@ export async function getRecentReports(now: Date, days = 7) {
 
 export interface SymptomCheck {
   session: SessionDoc;
-  day: 1 | 3;
+  day: 1 | 2 | 3;
 }
 
 export interface UserOverview {
@@ -129,16 +133,10 @@ export function weekStreak(dates: Date[], now: Date): number {
 }
 
 export function dueSymptomCheck(sessions: SessionDoc[], now: Date): SymptomCheck | null {
-  for (const session of sessions) {
-    const hoursSince = (now.getTime() - session.endedAt.getTime()) / HOUR;
-    const has = (day: 1 | 3) => session.symptoms.some((s) => s.day === day);
-    if (hoursSince >= 20 && hoursSince < 72 && !has(1)) return { session, day: 1 };
-    if (hoursSince >= 68 && hoursSince < 7 * 24 && !has(3)) return { session, day: 3 };
-  }
-  return null;
+  return dueHealthCheck(sessions, now);
 }
 
-export async function getUserOverview(userId: string, now: Date): Promise<UserOverview> {
+export async function getUserOverview(userId: string, now: Date, focusSessionId?: string): Promise<UserOverview> {
   const { sessions } = await collections();
   const list = await sessions.find({ userId }).sort({ startedAt: -1 }).limit(200).toArray();
   const monthKey = now.toLocaleDateString("fr-CA", { timeZone: TIMEZONE }).slice(0, 7);
@@ -155,7 +153,7 @@ export async function getUserOverview(userId: string, now: Date): Promise<UserOv
       now,
     ),
     sessions: list,
-    pendingCheck: dueSymptomCheck(list, now),
+    pendingCheck: dueSymptomCheck(focusSessionId ? [...list.filter((s) => s._id === focusSessionId), ...list.filter((s) => s._id !== focusSessionId)] : list, now),
   };
 }
 
@@ -181,6 +179,7 @@ export interface SpotStats {
 }
 
 export interface Dashboard {
+  ocean: OceanImpact;
   totals: {
     sessions: number;
     hours: number;
@@ -265,6 +264,7 @@ export async function getDashboard(now: Date, includeDemo: boolean, monthsCount 
   })).sort((a, b) => b.count - a.count);
 
   return {
+    ocean: buildOceanImpact(list, reportList, spotList, months.map((m) => m.month)),
     activities,
     sawDoctor: list.filter((s) => s.symptoms.some((e) => e.sawDoctor)).length,
     totals: {

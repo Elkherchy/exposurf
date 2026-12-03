@@ -2,7 +2,7 @@
 @import "@heroui/styles";
 
 /*
- * ExpoSurf — système visuel
+ * Écume — système visuel
  * Host Grotesk (texte et titres serrés), Geist Mono (données), IBM Plex Sans Arabic (repli arabe).
  * Jetons HSL clair / sombre, cartes à liseré fin, panneaux « stage » bleu nuit,
  * mouvements : mots qui montent, fondu vers le haut, barre qui descend, léger soulèvement.
@@ -12,19 +12,19 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --cq-bg: 210 40% 98%;
-  --cq-fg: 218 32% 12%;
-  --cq-muted: 216 14% 38%;
-  --cq-line: 220 16% 87%;
-  --cq-line-strong: 220 14% 78%;
+  --cq-bg: 183 35% 98%;
+  --cq-fg: 200 45% 13%;
+  --cq-muted: 196 20% 36%;
+  --cq-line: 188 22% 85%;
+  --cq-line-strong: 190 22% 73%;
   --cq-card: 0 0% 100%;
-  --cq-sunken: 220 24% 96%;
-  --cq-primary: 223 86% 55%;
-  --cq-primary-deep: 224 75% 36%;
-  --cq-primary-ink: 223 76% 43%;
-  --cq-stage: 222 50% 7%;
-  --cq-on-stage: 216 38% 95%;
-  --cq-on-stage-muted: 217 16% 66%;
+  --cq-sunken: 184 28% 95%;
+  --cq-primary: 187 85% 28%;
+  --cq-primary-deep: 192 78% 23%;
+  --cq-primary-ink: 188 86% 27%;
+  --cq-stage: 201 52% 9%;
+  --cq-on-stage: 169 30% 95%;
+  --cq-on-stage-muted: 192 20% 70%;
 
   --shadow-xs: 0 1px 2px rgba(16, 33, 54, 0.06);
   --shadow-sm: 0 2px 8px rgba(16, 33, 54, 0.08);
@@ -42,17 +42,17 @@
 }
 
 .dark {
-  --cq-bg: 224 43% 5%;
-  --cq-fg: 216 38% 95%;
-  --cq-muted: 217 17% 66%;
-  --cq-line: 222 23% 18%;
-  --cq-line-strong: 217 18% 26%;
-  --cq-card: 223 35% 8%;
-  --cq-sunken: 223 30% 11%;
-  --cq-primary: 223 88% 60%;
-  --cq-primary-deep: 223 72% 38%;
-  --cq-primary-ink: 219 96% 76%;
-  --cq-stage: 218 40% 13%;
+  --cq-bg: 200 60% 6%;
+  --cq-fg: 174 35% 95%;
+  --cq-muted: 192 22% 70%;
+  --cq-line: 196 30% 20%;
+  --cq-line-strong: 194 25% 30%;
+  --cq-card: 197 46% 9%;
+  --cq-sunken: 196 40% 12%;
+  --cq-primary: 185 65% 30%;
+  --cq-primary-deep: 189 68% 25%;
+  --cq-primary-ink: 169 60% 74%;
+  --cq-stage: 196 45% 14%;
 
   --shadow-xs: 0 1px 2px rgba(2, 4, 8, 0.5);
   --shadow-sm: 0 2px 8px rgba(2, 4, 8, 0.5);
@@ -103,7 +103,7 @@
   --color-d-blue: var(--d-blue);
   --color-d-blue-soft: var(--d-blue-soft);
   --color-d-blue-line: var(--d-blue-line);
-  --color-d-side: #032579;
+  --color-d-side: #155766;
 }
 
 /* Espace Surfrider : surfaces neutres, bleu réservé aux actions et aux statuts. */
@@ -115,11 +115,11 @@
   --d-subtle: #8b8b94;
   --d-line: #e6e7eb;
   --d-surface: #f5f5f7;
-  --d-navy: #032579;
-  --d-blue: #4b6bcd;
-  --d-blue-soft: #eef2fc;
-  --d-blue-line: #d5def7;
-  --accent: #4b6bcd;
+  --d-navy: #155766;
+  --d-blue: #087e8b;
+  --d-blue-soft: #eaf6f5;
+  --d-blue-line: #c4e3e2;
+  --accent: #087e8b;
   --accent-foreground: #ffffff;
   font-family: var(--font-inter-face), "IBM Plex Sans Arabic", system-ui, sans-serif;
   background-color: var(--d-paper);
@@ -133,10 +133,10 @@
   --d-subtle: #7c8494;
   --d-line: #222a39;
   --d-surface: #161c29;
-  --d-navy: #c9d5ff;
-  --d-blue: #7390f0;
-  --d-blue-soft: #18213a;
-  --d-blue-line: #2a3760;
+  --d-navy: #c6ece8;
+  --d-blue: #74cfc6;
+  --d-blue-soft: #0c343d;
+  --d-blue-line: #1f5661;
 }
 
 /* Thème HeroUI branché sur les jetons du projet (non « layered » : prioritaire sur @heroui/styles). */

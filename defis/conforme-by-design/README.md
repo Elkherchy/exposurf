@@ -12,10 +12,10 @@ Trois questions : les documents sont-ils juridiquement exacts, disent-ils la vé
 
 ## Livrables
 
-- Pages mentions légales et confidentialité propres à ExpoSurf.
+- Pages mentions légales et confidentialité propres à Écume.
 - Partage (deux réseaux au moins) et mesure d’audience sans traceur (compteur maison côté serveur).
 - PDF de 4 pages au plus : URL et accès aux statistiques, registre des traitements, choix pour le partage et l’audience avec preuves.
 
-## Points de départ dans ExpoSurf
+## Points de départ dans Écume
 
 Pseudonyme sans e-mail, consentement santé séparé, suppression du compte en un geste, exports anonymisés, polices auto-hébergées (aucune requête vers Google). À déclarer : tuiles OpenStreetMap chargées par la carte (adresse IP transmise à OSM), appels Open-Meteo faits par le serveur.

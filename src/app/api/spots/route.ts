@@ -7,7 +7,7 @@ export async function GET() {
   await connection();
   const live = await getSpotsLive(new Date());
   return json(
-    live.map(({ spot, conditions, risk }) => ({
+    live.map(({ spot, conditions, risk, communityAlert }) => ({
       id: spot._id,
       name: spot.name,
       city: spot.city,
@@ -16,15 +16,10 @@ export async function GET() {
       lon: spot.lon,
       officialQuality: spot.qsb.quality,
       risk,
-      conditions: conditions && {
-        hour: conditions.hour,
-        waveHeight: conditions.waveHeight,
-        wavePeriod: conditions.wavePeriod,
-        seaTemperature: conditions.seaTemperature,
-        windSpeed: conditions.windSpeed,
-        rain72h: conditions.rain72h,
-        uv: conditions.uv,
-      },
-    })),
+      conditions,
+      communityAlert,
+      webcam: spot.webcam ?? null,
+      updatedAt: new Date(),
+    })), { headers: { "Cache-Control": "no-store" } },
   );
 }

@@ -17,6 +17,7 @@ export default function ReportPage({ searchParams }: PageProps<"/signaler">) {
   return (
     <PageShell>
       <PageHeader
+        eyebrow="Observer et transmettre"
         title="Signaler une pollution"
         lead="Déchets, mousse, odeur, eau trouble : décrivez ce que vous voyez, même sans être allé à l’eau."
       />

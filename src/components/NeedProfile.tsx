@@ -4,7 +4,7 @@ import { primaryButton } from "./PageShell";
 
 export function NeedProfile({ next }: { next: string }) {
   return (
-    <section className="ocean-profile-gate">
+    <section className="ocean-profile-gate interior-profile-gate">
       <div className="ocean-profile-art"><Waves size={44} strokeWidth={1.2} aria-hidden="true" /><p>L’océan se vit.<br /><span>Il se protège aussi.</span></p><span className="ocean-eyebrow">VOTRE PROCHAINE SESSION COMMENCE ICI.</span></div>
       <div className="ocean-profile-content">
       <span className="ocean-step-icon mb-6"><Waves size={24} aria-hidden="true" /></span>

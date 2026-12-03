@@ -8,6 +8,7 @@ import { LEVEL_COPY } from "@/lib/risk";
 import { num } from "@/lib/format";
 import { FlagMark } from "./Flag";
 import { SwellPreview } from "./SwellPreview";
+import { useLiveData } from "@/lib/use-live-data";
 
 export interface ExplorerSpot {
   id: string;
@@ -25,7 +26,11 @@ export interface ExplorerSpot {
 
 const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function SpotExplorer({ spots }: { spots: ExplorerSpot[] }) {
+type ApiSpot = Pick<ExplorerSpot, "id" | "name" | "city" | "region" | "lat" | "lon"> & { risk: { level: RiskLevelId }; conditions: { waveHeight: number | null; seaTemperature: number | null; windSpeed: number | null; swell: { value: number | null }[] } | null };
+
+export function SpotExplorer({ spots: initialSpots }: { spots: ExplorerSpot[] }) {
+  const { data, error } = useLiveData<ApiSpot[]>("/api/spots");
+  const spots = data ? data.map((s) => ({ ...s, level: s.risk.level, wave: s.conditions?.waveHeight ?? null, water: s.conditions?.seaTemperature ?? null, wind: s.conditions?.windSpeed ?? null, swell: s.conditions?.swell.map((p) => p.value) ?? [] })) : initialSpots;
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState("Tous les spots");
   const [expanded, setExpanded] = useState(false);
@@ -50,6 +55,7 @@ export function SpotExplorer({ spots }: { spots: ExplorerSpot[] }) {
       </Link>)}</div> : <div className="ocean-empty"><Search size={28} aria-hidden="true" /><h3>Aucun spot trouvé</h3><p>Essayez une autre ville ou un autre département.</p><button type="button" className="ocean-button ocean-button-primary" onClick={() => { setQuery(""); setRegion("Tous les spots"); }}>Afficher tous les spots</button></div>}
       {!expanded && !query && region === "Tous les spots" && filtered.length > 6 && <div className="ocean-explorer-more"><button className="ocean-button ocean-button-outline" type="button" onClick={() => setExpanded(true)}>Découvrir les {spots.length} spots</button></div>}
       <p className="ocean-indicator-note">Le niveau de risque est un indicateur. Consultez les consignes locales avant la baignade.</p>
+      {error && <p role="status" className="mt-3 text-sm text-ink-muted">Les conditions ne peuvent pas être actualisées. Les dernières données disponibles restent affichées.</p>}
     </section>
   );
 }

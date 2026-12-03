@@ -10,6 +10,6 @@ Un contrôle qui dit si un résultat affiché est fiable : montrer d’où il vi
 
 Intégration au projet national, clarté de la preuve, justesse de l’effet montré, décision de l’utilisateur et sa traçabilité.
 
-## Ce qu’ExpoSurf livrera
+## Ce qu’Écume livrera
 
 Dans l’Espace Surfrider, un contrôle sur le taux « sessions avec symptômes » d’un spot : règle de calcul, sessions sources, détection des doublons (même surfeur, sessions qui se chevauchent), sessions sans suivi santé, durées aberrantes ; résultat corrigé estimé ; décision de l’analyste enregistrée en base avec son motif.

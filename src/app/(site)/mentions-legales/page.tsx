@@ -1,25 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader, PageShell } from "@/components/PageShell";
+import { DocsLayout, PageHeader, PageShell } from "@/components/PageShell";
 import { LegalSection } from "@/components/LegalText";
 import { SITE } from "@/lib/site";
+import { ContentsNav } from "@/components/InteriorContent";
 
 export const metadata: Metadata = { title: "Mentions légales" };
 
 const missing = <em className="text-danger not-italic">à renseigner avant la mise en ligne</em>;
 
+const SECTIONS = [
+  { id: "editeur", title: "Éditeur" },
+  { id: "hebergement", title: "Hébergement" },
+  { id: "donnees", title: "Données ouvertes" },
+  { id: "responsabilite", title: "Responsabilité" },
+  { id: "donnees-personnelles", title: "Données personnelles" },
+];
+
 export default function LegalPage() {
   return (
     <PageShell>
-      <PageHeader title="Mentions légales" lead="Qui publie ExpoSurf, qui l’héberge, et d’où viennent ses données." />
-      <div className="flex flex-col gap-10">
+      <PageHeader eyebrow="Le projet Écume" title="Mentions légales" lead="Qui publie Écume, qui l’héberge, et d’où viennent ses données." />
+      <DocsLayout sidebar={<ContentsNav items={SECTIONS} />}>
         <LegalSection id="editeur" title="Éditeur">
           <p>
             <strong>{SITE.publisher}</strong>. Directeur ou directrice de la publication : la personne responsable de l’équipe.
           </p>
           <p>Contact : {SITE.contact ? <a href={`mailto:${SITE.contact}`}>{SITE.contact}</a> : missing}.</p>
           <p>
-            ExpoSurf est un projet réalisé pour la Nuit de l’Info 2026, sur le sujet proposé en 2020 par Surfrider Foundation Europe. Ce n’est pas un
+            Écume est un projet réalisé pour la Nuit de l’Info 2026, sur le sujet proposé en 2020 par Surfrider Foundation Europe. Ce n’est pas un
             service de Surfrider Foundation, qui n’en est ni l’éditeur ni le responsable.
           </p>
         </LegalSection>
@@ -55,7 +64,7 @@ export default function LegalPage() {
             Tout ce que nous collectons, pourquoi et pour combien de temps : voir la <Link href="/confidentialite">politique de confidentialité</Link>.
           </p>
         </LegalSection>
-      </div>
+      </DocsLayout>
     </PageShell>
   );
 }

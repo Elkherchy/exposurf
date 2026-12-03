@@ -1,0 +1,77 @@
+x-push-environment: &push-environment
+  NODE_ENV: production
+  MONGODB_URI: ${MONGODB_URI:?Renseigner la connexion MongoDB Atlas dans Coolify}
+  MONGODB_DB: ${MONGODB_DB:-exposurf}
+  VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:?Renseigner la cle publique VAPID}
+  VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:?Renseigner la cle privee VAPID}
+  VAPID_SUBJECT: ${VAPID_SUBJECT:?Renseigner le contact VAPID}
+
+services:
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    init: true
+    expose:
+      - "3000"
+    environment:
+      <<: *push-environment
+      SITE_URL: ${SITE_URL:?Renseigner le domaine HTTPS de l application}
+      SITE_PUBLISHER: ${SITE_PUBLISHER:-}
+      SITE_CONTACT_EMAIL: ${SITE_CONTACT_EMAIL:-}
+      SITE_HOST: ${SITE_HOST:-Coolify}
+      SITE_DATABASE_HOST: ${SITE_DATABASE_HOST:-MongoDB Atlas}
+      PUSH_CRON_SECRET: ${PUSH_CRON_SECRET:-}
+      AUTH_ORIGIN: ${AUTH_ORIGIN:-${SITE_URL}}
+      AUTH_SETUP_SECRET: ${AUTH_SETUP_SECRET:-}
+      AUTH_RESEND_API_KEY: ${AUTH_RESEND_API_KEY:-}
+      AUTH_MAIL_FROM: ${AUTH_MAIL_FROM:-}
+      AUTH_MANUAL_INVITES: ${AUTH_MANUAL_INVITES:-0}
+      CRON_SECRET: ${CRON_SECRET:-}
+      SURFRIDER_ADMIN_EMAIL: ${SURFRIDER_ADMIN_EMAIL:-}
+      SURFRIDER_ADMIN_PASSWORD: ${SURFRIDER_ADMIN_PASSWORD:-}
+      SURFRIDER_ANALYST_EMAIL: ${SURFRIDER_ANALYST_EMAIL:-}
+      SURFRIDER_ANALYST_PASSWORD: ${SURFRIDER_ANALYST_PASSWORD:-}
+      SURFRIDER_SHOW_DEMO: "0"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  push-worker:
+    build:
+      context: .
+      target: worker
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 60s
+    environment: *push-environment
+    healthcheck:
+      test: ["CMD", "node", "-e", "try{const s=require('node:fs').statSync('/tmp/ecume-push-heartbeat');process.exit(Date.now()-s.mtimeMs<180000?0:1)}catch{process.exit(1)}"]
+      interval: 60s
+      timeout: 5s
+      start_period: 90s
+      retries: 3
+
+  access-worker:
+    build:
+      context: .
+      target: access-worker
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 60s
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: ${MONGODB_URI:?Renseigner la connexion MongoDB Atlas dans Coolify}
+      MONGODB_DB: ${MONGODB_DB:-exposurf}
+      AUTH_RESEND_API_KEY: ${AUTH_RESEND_API_KEY:-}
+      AUTH_MAIL_FROM: ${AUTH_MAIL_FROM:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "try{const s=require('node:fs').statSync('/tmp/ecume-access-heartbeat');process.exit(Date.now()-s.mtimeMs<180000?0:1)}catch{process.exit(1)}"]
+      interval: 60s
+      timeout: 5s
+      start_period: 90s
+      retries: 3

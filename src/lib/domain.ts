@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /* ------------------------------------------------------------------ */
-/* Référentiels : la fiche papier Surfrider + les ajouts ExpoSurf       */
+/* Référentiels : la fiche papier Surfrider + les ajouts Écume       */
 /* ------------------------------------------------------------------ */
 
 export const QUALITIES = ["Excellent", "Bon", "Suffisant", "Insuffisant", "Non classé"] as const;
@@ -47,6 +47,8 @@ export const POLLUTIONS = [
   { id: "algae", label: "Algues" },
   { id: "outfall", label: "Rejet en mer actif" },
   { id: "dead_animals", label: "Animaux morts" },
+  { id: "jellyfish", label: "Méduses" },
+  { id: "floating_object", label: "Objet flottant insolite (cuvette…)" },
 ] as const;
 
 export const SWALLOWED = [
@@ -107,7 +109,7 @@ export interface ConditionsSnapshot {
 }
 
 export interface SymptomEntry {
-  day: 1 | 3;
+  day: 1 | 2 | 3;
   types: string[]; // vide = « rien à signaler », compte pour les dénominateurs
   sawDoctor: boolean;
   at: Date;
@@ -130,6 +132,7 @@ export interface SessionDoc {
   risk: { score: number; level: RiskLevelId };
   exposure: number;
   symptoms: SymptomEntry[];
+  tracking?: { source: "manual" | "watch_demo"; paddleSeconds: number; ridingSeconds: number; waves: number };
   createdAt: Date;
   demo?: boolean;
 }
@@ -182,6 +185,12 @@ export const sessionInput = z
     pollutions: z.array(z.enum(ids(POLLUTIONS))).max(POLLUTIONS.length),
     swallowed: z.enum(ids(SWALLOWED)),
     comment: z.string().trim().max(500).optional(),
+    tracking: z.object({
+      source: z.enum(["manual", "watch_demo"]),
+      paddleSeconds: z.number().int().min(0).max(43200),
+      ridingSeconds: z.number().int().min(0).max(43200),
+      waves: z.number().int().min(0).max(1000),
+    }).optional(),
   })
   .refine((s) => s.endedAt > s.startedAt, {
     message: "La fin doit suivre le début",
@@ -197,7 +206,7 @@ export const sessionInput = z
   });
 
 export const symptomsInput = z.object({
-  day: z.union([z.literal(1), z.literal(3)]),
+  day: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   types: z.array(z.enum(ids(SYMPTOMS))).max(SYMPTOMS.length),
   sawDoctor: z.boolean(),
 });

@@ -53,6 +53,7 @@ export function SwellChart({ points, tone = "stage" }: { points: HourPoint[]; to
       <figcaption id={titleId} className="sr-only">
         Hauteur de houle prévue sur 24 heures, maximum {num(data[peak].value)} mètres à {hourOf(data[peak].time)}.
       </figcaption>
+      {wide && <div className="spot-chart-readout" aria-live="polite"><span>{active === null ? "Maximum prévu" : "Houle sélectionnée"}</span><strong>{num(data[shown].value)} m</strong><time dateTime={data[shown].time}>{hourOf(data[shown].time)}</time></div>}
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="block w-full touch-none select-none outline-none"

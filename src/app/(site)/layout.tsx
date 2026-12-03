@@ -6,7 +6,7 @@ import { Suspense } from "react";
 /** Site public : navigation, pied de page, onglets mobiles. */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
-    <>
+    <div className="public-site-shell">
       <TopNav />
       <MobileHeader />
       {children}
@@ -15,6 +15,6 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={null}>
         <Audience />
       </Suspense>
-    </>
+    </div>
   );
 }

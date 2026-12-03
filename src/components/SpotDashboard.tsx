@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Megaphone, Sun, Thermometer, Video } from "lucide-react";
+import { ArrowRight, CloudRain, Compass, Droplets, MapPin, Megaphone, Sun, Thermometer, Timer, Video, Waves, Wind, type LucideIcon } from "lucide-react";
 import type { SpotLive } from "@/lib/data";
 import { compass } from "@/lib/forecast";
 import { hourOf, num } from "@/lib/format";
@@ -7,70 +7,28 @@ import { LEVEL_COPY, safetyAlerts } from "@/lib/risk";
 import { FlagMark } from "./Flag";
 import { DocSection, DocsLayout, primaryButton, secondaryButton } from "./PageShell";
 import { SpotList } from "./SpotList";
+import { SpotPicker } from "./SpotPicker";
+import { ResponsiveTable } from "./InteriorContent";
 import { SwellChart } from "./SwellChart";
+import { POLLUTIONS, labelOf } from "@/lib/domain";
 
 const southmost = (items: SpotLive[], region: string) =>
   Math.min(...items.filter((i) => i.spot.region === region).map((i) => i.spot.lat));
 
-/** Liste des spots : verticale sur ordinateur (comme une table des matières), défilante sur mobile. */
+/** Navigation regroupée sur ordinateur, sélecteur compact sur téléphone. */
 function SpotNav({ items, activeId }: { items: SpotLive[]; activeId: string }) {
-  const regions = [...new Set(items.map((i) => i.spot.region))].sort((a, b) => southmost(items, a) - southmost(items, b));
-  return (
-    <nav aria-label="Spots">
-      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
-        {items.map(({ spot, risk }) => {
-          const active = spot._id === activeId;
-          return (
-            <li key={spot._id} className="shrink-0">
-              <Link
-                href={`/spots/${spot._id}`}
-                aria-current={active ? "page" : undefined}
-                className={`flex h-10 items-center gap-2 rounded-lg border px-3 text-sm whitespace-nowrap transition-colors ${
-                  active ? "border-ink bg-ink text-canvas" : "border-line-strong text-ink hover:border-ink/45"
-                }`}
-              >
-                <FlagMark level={risk.level} size={12} />
-                {spot.name}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-
-      <div className="hidden flex-col gap-5 lg:flex">
-        {regions.map((region) => (
-          <div key={region}>
-            <p className="mb-1.5 px-3 text-xs text-ink-muted">{region}</p>
-            <ul className="flex flex-col gap-0.5">
-              {items
-                .filter((i) => i.spot.region === region)
-                .map(({ spot, risk }) => {
-                  const active = spot._id === activeId;
-                  return (
-                    <li key={spot._id}>
-                      <Link
-                        href={`/spots/${spot._id}`}
-                        aria-current={active ? "page" : undefined}
-                        className={`flex h-9 items-center gap-2.5 rounded-lg border px-3 text-sm transition-colors ${
-                          active
-                            ? "border-line-strong bg-card text-ink shadow-[var(--shadow-xs)]"
-                            : "border-transparent text-ink-muted hover:bg-sunken hover:text-ink"
-                        }`}
-                      >
-                        <span className="text-ink">
-                          <FlagMark level={risk.level} size={12} />
-                        </span>
-                        <span className="truncate">{spot.name}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-            </ul>
-          </div>
-        ))}
-      </div>
+  const regions = [...new Set(items.map((item) => item.spot.region))].sort((a, b) => southmost(items, a) - southmost(items, b));
+  return <>
+    <SpotPicker activeId={activeId} items={regions.flatMap((region) => items.filter((item) => item.spot.region === region).map(({ spot }) => ({ id: spot._id, name: spot.name, region })))} />
+    <nav aria-label="Spots suivis" className="interior-nav spot-nav-desktop">
+      <p className="interior-nav-title"><MapPin aria-hidden="true" />Spots suivis<span>{items.length}</span></p>
+      {regions.map((region) => <div key={region} className="spot-nav-region"><p>{region}</p><ul>
+        {items.filter((item) => item.spot.region === region).map(({ spot, risk }) => <li key={spot._id}>
+          <Link href={`/spots/${spot._id}`} aria-current={spot._id === activeId ? "page" : undefined}><FlagMark level={risk.level} size={13} /><span>{spot.name}</span></Link>
+        </li>)}
+      </ul></div>)}
     </nav>
-  );
+  </>;
 }
 
 /** Jauge 0–100 avec les seuils des drapeaux. */
@@ -121,7 +79,7 @@ const SOURCES = [
     update: "Annuelle, 4 ans glissants",
   },
   {
-    name: "Signalements ExpoSurf",
+    name: "Signalements Écume",
     href: "/carte",
     data: "Pollutions vues par les surfeurs",
     resolution: "Spot",
@@ -129,20 +87,20 @@ const SOURCES = [
   },
 ];
 
-export function SpotDashboard({ live, all, intro }: { live: SpotLive; all: SpotLive[]; intro?: "home" | "spot" }) {
+export function SpotDashboard({ live, all, intro, children }: { live: SpotLive; all: SpotLive[]; intro?: "home" | "spot"; children?: React.ReactNode }) {
   const { spot, conditions: c, risk } = live;
   const copy = LEVEL_COPY[risk.level];
   const alerts = safetyAlerts({ uvMax: c?.uvMax ?? null, seaTemperature: c?.seaTemperature ?? null });
 
-  const cells: [string, string, string][] = [
-    ["Houle", num(c?.waveHeight ?? null), "m"],
-    ["Période", num(c?.wavePeriod ?? null, 0), "s"],
-    ["Direction", c ? compass(c.waveDirection) || "–" : "–", ""],
-    ["Eau", num(c?.seaTemperature ?? null), "°C"],
-    [`Vent ${c ? compass(c.windDirection) : ""}`.trim(), num(c?.windSpeed ?? null, 0), "km/h"],
-    ["Pluie 72 h", num(c?.rain72h ?? null), "mm"],
-    ["UV max", num(c?.uvMax ?? null), ""],
-    ["Air", num(c?.airTemperature ?? null, 0), "°C"],
+  const cells: [string, string, string, LucideIcon][] = [
+    ["Houle", num(c?.waveHeight ?? null), "m", Waves],
+    ["Période", num(c?.wavePeriod ?? null, 0), "s", Timer],
+    ["Direction", c ? compass(c.waveDirection) || "–" : "–", "", Compass],
+    ["Eau", num(c?.seaTemperature ?? null), "°C", Droplets],
+    [`Vent ${c ? compass(c.windDirection) : ""}`.trim(), num(c?.windSpeed ?? null, 0), "km/h", Wind],
+    ["Pluie 72 h", num(c?.rain72h ?? null), "mm", CloudRain],
+    ["UV max", num(c?.uvMax ?? null), "", Sun],
+    ["Air", num(c?.airTemperature ?? null, 0), "°C", Thermometer],
   ];
 
   return (
@@ -154,7 +112,7 @@ export function SpotDashboard({ live, all, intro }: { live: SpotLive; all: SpotL
         actions={
           <>
             <Link href={`/session?spot=${spot._id}`} className={primaryButton}>
-              Démarrer une session ici
+              Démarrer une session
               <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
             </Link>
             <Link href={`/signaler?spot=${spot._id}`} className={secondaryButton}>
@@ -174,7 +132,8 @@ export function SpotDashboard({ live, all, intro }: { live: SpotLive; all: SpotL
           </>
         }
       >
-        <div className="flex items-start gap-3 rounded-lg border border-line bg-sunken/70 p-4">
+        {live.communityAlert && <div role="status" className="mb-3 rounded-xl border border-flag-jaune/60 bg-flag-jaune/10 p-4"><p className="font-medium">Alerte de la communauté · {live.communityAlert.contributors} contributeurs</p><p className="mt-1 text-sm">{live.communityAlert.types.map((type) => labelOf(POLLUTIONS, type)).join(", ")}. Observations des 12 dernières heures, non vérifiées par une analyse d’eau.</p></div>}
+        <div className="spot-status" data-level={risk.level}>
           <span className="mt-0.5 text-ink">
             <FlagMark level={risk.level} size={20} />
           </span>
@@ -205,7 +164,7 @@ export function SpotDashboard({ live, all, intro }: { live: SpotLive; all: SpotL
         )}
 
         {spot.webcam && (
-          <p className="mt-2 text-xs text-ink-muted">
+          <p className="spot-webcam-note">
             Webcam : {spot.webcam.label}, sur{" "}
             <a href={spot.webcam.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-ink">
               {spot.webcam.source}
@@ -214,14 +173,11 @@ export function SpotDashboard({ live, all, intro }: { live: SpotLive; all: SpotL
           </p>
         )}
 
-        <dl className="panel mt-4 grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-4 xl:grid-cols-8">
-          {cells.map(([label, value, unit]) => (
-            <div key={label} className="bg-card px-4 py-3.5">
-              <dt className="text-xs text-ink-muted">{label}</dt>
-              <dd className="mt-1 text-xl font-medium tracking-[-0.01em] tabular">
-                {value}
-                {unit && value !== "–" && <span className="ml-1 font-mono text-xs font-normal text-ink-muted">{unit}</span>}
-              </dd>
+        <dl className="spot-metrics">
+          {cells.map(([label, value, unit, Icon]) => (
+            <div key={label} className="spot-metric">
+              <dt><Icon aria-hidden="true" />{label}</dt>
+              <dd>{value}{unit && value !== "–" && <span>{unit}</span>}</dd>
             </div>
           ))}
         </dl>
@@ -236,7 +192,7 @@ export function SpotDashboard({ live, all, intro }: { live: SpotLive; all: SpotL
             : "Survolez la courbe pour lire chaque heure."
         }
       >
-        <div className="panel px-3 pt-4 pb-2 md:px-5">
+        <div className="spot-chart">
           {c ? (
             <>
               <div className="md:hidden">
@@ -253,7 +209,7 @@ export function SpotDashboard({ live, all, intro }: { live: SpotLive; all: SpotL
       </DocSection>
 
       <DocSection id="risque" title="Niveau de risque" description="Drapeau vert sous 30, jaune de 30 à 59, violet à partir de 60.">
-        <div className="panel grid overflow-hidden md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="spot-risk-grid grid overflow-hidden md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div className="flex flex-col justify-between gap-6 border-b border-line p-5 md:border-r md:border-b-0">
             <div>
               <p className="text-sm text-ink-muted">Indice</p>
@@ -291,47 +247,15 @@ export function SpotDashboard({ live, all, intro }: { live: SpotLive; all: SpotL
         <SpotList items={all.filter((i) => i.spot._id !== spot._id)} />
       </DocSection>
 
-      <DocSection id="sources" title="Sources de données" description="ExpoSurf croise des prévisions ouvertes, un classement officiel et les observations des surfeurs.">
-        <div className="panel overflow-x-auto">
-          <table className="w-full min-w-[44rem] text-left text-sm">
-            <thead className="bg-sunken/60 text-xs text-ink-muted">
-              <tr className="border-b border-line">
-                <th scope="col" className="px-5 py-3 font-medium">Source</th>
-                <th scope="col" className="px-4 py-3 font-medium">Données</th>
-                <th scope="col" className="px-4 py-3 font-medium">Résolution</th>
-                <th scope="col" className="px-5 py-3 font-medium">Mise à jour</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {SOURCES.map((s) => (
-                <tr key={s.name}>
-                  <th scope="row" className="px-5 py-3.5 font-medium">
-                    {s.href.startsWith("http") ? (
-                      <a
-                        href={s.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-primary-ink underline-offset-4 hover:underline"
-                      >
-                        {s.name}
-                        <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                        <span className="sr-only">(nouvel onglet)</span>
-                      </a>
-                    ) : (
-                      <Link href={s.href} className="text-primary-ink underline-offset-4 hover:underline">
-                        {s.name}
-                      </Link>
-                    )}
-                  </th>
-                  <td className="px-4 py-3.5 text-ink-muted">{s.data}</td>
-                  <td className="px-4 py-3.5 font-mono text-[13px] whitespace-nowrap">{s.resolution}</td>
-                  <td className="px-5 py-3.5 whitespace-nowrap">{s.update}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <DocSection id="sources" title="Sources de données" description="Écume croise des prévisions ouvertes, un classement officiel et les observations des surfeurs.">
+        <ResponsiveTable caption="Sources des conditions du spot" head={["Source", "Données", "Résolution", "Mise à jour"]}
+          rows={SOURCES.map((source) => [
+            source.href.startsWith("http") ? <a key={source.href} href={source.href} target="_blank" rel="noopener noreferrer">{source.name}<span className="sr-only"> (nouvel onglet)</span></a> : <Link key={source.href} href={source.href}>{source.name}</Link>,
+            source.data, source.resolution, source.update,
+          ])}
+        />
       </DocSection>
+      {children}
     </DocsLayout>
   );
 }

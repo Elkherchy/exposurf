@@ -1,7 +1,7 @@
 import type { Quality, RiskLevelId } from "./domain";
 
 /**
- * Moteur de risque ExpoSurf (cahier des charges, section 5).
+ * Moteur de risque Écume (cahier des charges, section 5).
  * Les seuils sont des hypothèses de travail à valider avec Surfrider.
  */
 

@@ -6,6 +6,7 @@ import { Button, toast } from "@heroui/react";
 import { ArrowRight } from "lucide-react";
 import { CheckGrid, Field, FloatField, FormStep } from "@/components/form";
 import { POLLUTIONS } from "@/lib/domain";
+import { OceanActions } from "@/components/OceanActions";
 
 export function ReportForm({ spots, initialSpot }: { spots: { id: string; label: string }[]; initialSpot: string }) {
   const router = useRouter();
@@ -89,6 +90,8 @@ export function ReportForm({ spots, initialSpot }: { spots: { id: string; label:
           />
         </Field>
       </FormStep>
+
+      <OceanActions />
 
       <div className="flex flex-col-reverse items-stretch gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink-muted">

@@ -27,7 +27,7 @@ export function ShareLinks({ path, text }: { path: string; text: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label="Partager">
       {canShare && (
-        <button type="button" className={pill} onClick={() => navigator.share({ title: "ExpoSurf", text, url }).catch(() => {})}>
+        <button type="button" className={pill} onClick={() => navigator.share({ title: "Écume", text, url }).catch(() => {})}>
           <Share2 aria-hidden="true" className="size-4" />
           Partager
         </button>

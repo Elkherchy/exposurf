@@ -24,6 +24,7 @@ async function FormLoader() {
   return (
     <SessionForm
       defaultActivity={user.activity}
+      consentHealth={user.consentHealth}
       spots={spots.map((s) => ({ id: s._id, label: `${s.name}, ${s.city}` }))}
     />
   );

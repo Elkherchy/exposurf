@@ -10,6 +10,6 @@ Un serveur MCP branché sur le site du sujet national, avec au moins 3 tools qui
 
 L’intégration au site, l’utilité des tools, la sécurité et l’effet « waouh » de la démo.
 
-## Ce qu’ExpoSurf livrera
+## Ce qu’Écume livrera
 
 Un serveur MCP en HTTP sur la même application, protégé par une clé : conditions et risque d’un spot, recherche de sessions anonymisées, indicateurs Surfrider, et un tool qui agit (enregistrer un signalement de pollution, avec confirmation). README de branchement dans ce dossier.

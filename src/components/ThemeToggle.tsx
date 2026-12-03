@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 
 type Mode = "system" | "light" | "dark";
@@ -17,15 +17,18 @@ function apply(mode: Mode) {
 }
 
 const listeners = new Set<() => void>();
-const read = (): Mode => (localStorage.getItem("theme") as Mode | null) ?? "dark"; // sombre par défaut
+const read = (defaultMode: Mode): Mode => (localStorage.getItem("theme") as Mode | null) ?? defaultMode;
 const subscribe = (cb: () => void) => {
   listeners.add(cb);
   return () => listeners.delete(cb);
 };
 
 /** Bascule sombre (par défaut) → clair → système, mémorisée dans le navigateur. */
-export function ThemeToggle({ className = "" }: { className?: string }) {
-  const mode = useSyncExternalStore(subscribe, read, () => "dark" as Mode);
+export function ThemeToggle({ className = "", defaultMode = "dark" }: { className?: string; defaultMode?: Mode }) {
+  const mode = useSyncExternalStore(subscribe, () => read(defaultMode), () => defaultMode);
+  useEffect(() => {
+    if (!localStorage.getItem("theme")) apply(defaultMode);
+  }, [defaultMode]);
   const Icon = mode === "dark" ? Moon : mode === "light" ? Sun : Monitor;
   const next = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
 

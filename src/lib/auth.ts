@@ -68,7 +68,7 @@ export async function requireAdmin(): Promise<Staff> {
 }
 
 export async function includeDemoPref(): Promise<boolean> {
-  return (await cookies()).get(DEMO_COOKIE)?.value !== "0";
+  return (await cookies()).get(DEMO_COOKIE)?.value === "1";
 }
 
 /** Destination après connexion : uniquement une page de l'Espace Surfrider. */

@@ -1,8 +1,15 @@
-/* ExpoSurf — océan nocturne, typographie éditoriale et données lisibles.
+/* Écume — océan nocturne, typographie éditoriale et données lisibles.
  * Photo d’océan : https://unsplash.com/s/photos/ocean-wave
  * https://images.unsplash.com/photo-1575081151297-19c23575e91b
  * Navigation en capsule inspirée de https://nexa.mr/.
  */
+.quick-log button { touch-action: manipulation; }
+.quick-log article > header { touch-action: pan-y; }
+.quick-log button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.wet-mode .log-choice, .wet-mode footer button { min-height: 72px; border-width: 2px; font-size: 1.125rem; font-weight: 650; }
+.wet-mode .log-choice[aria-pressed="true"] { background: var(--color-ink); color: var(--color-canvas); border-color: var(--color-ink); }
+.wet-mode article { border-width: 2px; border-color: var(--color-ink); }
+.wet-mode article header p, .wet-mode article p { color: var(--color-ink); }
 .ocean-container { width: calc(100% - 6rem); max-width: 82rem; margin-inline: auto; }
 .ocean-topnav { background: hsl(var(--cq-bg) / .76); backdrop-filter: blur(24px); }
 .ocean-topnav-inner { position: relative; height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
@@ -11,7 +18,7 @@
 .ocean-logo-mark { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; color: var(--color-ink); }
 .ocean-logo-mark svg { width: 31px; height: 31px; }
 .ocean-logo-light { font-weight: 450; }
-.ocean-logo-period { color: #719dff; }
+.ocean-logo-period { color: #8bdec9; }
 .ocean-nav-items { display: flex; align-items: center; padding: 4px; gap: 3px; border: 1px solid hsl(var(--cq-line-strong) / .65); border-radius: 100px; box-shadow: inset 0 1px 1px hsl(var(--cq-fg) / .05), 0 0 0 4px hsl(var(--cq-fg) / .015); }
 .ocean-nav-link { position: relative; display: flex; align-items: center; justify-content: center; height: 38px; padding-inline: 19px; border-radius: 100px; color: var(--color-ink-muted); font-size: .9375rem; white-space: nowrap; transition: color .2s, background .2s; }
 .ocean-nav-link:hover { color: var(--color-ink); background: hsl(var(--cq-fg) / .04); }
@@ -22,8 +29,8 @@
 .ocean-staff-link { display: flex; align-items: center; min-height: 42px; padding-inline: 17px; border: 1px solid hsl(var(--cq-line-strong) / .65); border-radius: 100px; font-size: .875rem; white-space: nowrap; }
 .ocean-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 13px 24px; border: 1px solid transparent; border-radius: 100px; font-size: .9375rem; line-height: 1.35; font-weight: 550; transition: background .2s, box-shadow .2s, transform .2s; cursor: pointer; text-align: center; }
 .ocean-button:hover { transform: translateY(-2px); }
-.ocean-button-primary { color: #fff; background: linear-gradient(180deg, #4d7eff, #3263e9); border-color: #7198ff; box-shadow: inset 0 1px 1px #ffffff30, 0 0 0 3px #3c72f52b, 0 5px 24px #2e61e02b; }
-.ocean-button-primary:hover { box-shadow: inset 0 1px 1px #ffffff30, 0 0 0 4px #3c72f52b, 0 6px 30px #2e61e04b; }
+.ocean-button-primary { color: #fff; background: linear-gradient(180deg, #16818d, #087381); border-color: #64c8c3; box-shadow: inset 0 1px 1px #ffffff30, 0 0 0 3px #20a5b02b, 0 5px 24px #0d89942b; }
+.ocean-button-primary:hover { box-shadow: inset 0 1px 1px #ffffff30, 0 0 0 4px #20a5b02b, 0 6px 30px #0d89944b; }
 .ocean-nav-cta { min-height: 42px; padding: 10px 21px; white-space: nowrap; font-size: .875rem; }
 .ocean-button-glass { background: #101c344a; color: #edf2ff; border-color: #acbddd40; backdrop-filter: blur(12px); }
 .ocean-button-glass:hover { background: #1e305976; border-color: #acbddd80; }

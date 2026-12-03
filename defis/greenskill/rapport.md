@@ -1,6 +1,6 @@
-# GreenSkill : passage du skill sur ExpoSurf
+# GreenSkill : passage du skill sur Écume
 
-Le skill `greenskill-analyser` a été passé sur le code d’ExpoSurf pendant la Nuit. Ce rapport donne ce qu’il a trouvé, ce qui a été corrigé, ce qui a été gardé et pourquoi, et les mesures avant / après.
+Le skill `greenskill-analyser` a été passé sur le code d’Écume pendant la Nuit. Ce rapport donne ce qu’il a trouvé, ce qui a été corrigé, ce qui a été gardé et pourquoi, et les mesures avant / après.
 
 ## Le skill
 
@@ -46,7 +46,7 @@ Pour 1 000 premières visites, cela fait environ 390 Mo de moins à transférer.
 | Une saison nationale : 150 spots, 20 000 sessions | 25 ms | 0,6 ms | ×41 |
 | Plusieurs années : 400 spots, 100 000 sessions | 129 ms | 2,3 ms | ×55 |
 
-Avec les données actuelles le gain est négligeable. Il compte quand ExpoSurf grandit : l’ancien calcul croissait comme spots × sessions, le nouveau comme spots + sessions.
+Avec les données actuelles le gain est négligeable. Il compte quand Écume grandit : l’ancien calcul croissait comme spots × sessions, le nouveau comme spots + sessions.
 
 ### Scanner
 

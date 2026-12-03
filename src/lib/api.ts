@@ -22,3 +22,12 @@ export async function readJson(request: Request): Promise<unknown> {
 
 export const isDuplicateKey = (error: unknown) =>
   typeof error === "object" && error !== null && "code" in error && (error as { code: number }).code === 11000;
+
+/** Les appels serveur sans Origin restent possibles ; un navigateur d'une autre origine est refusé. */
+export function sameOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  const allowed = new Set([new URL(request.url).origin]);
+  try { if (process.env.SITE_URL) allowed.add(new URL(process.env.SITE_URL).origin); } catch { /* Configuration incomplète. */ }
+  return allowed.has(origin);
+}

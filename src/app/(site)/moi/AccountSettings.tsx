@@ -50,7 +50,7 @@ export function AccountSettings({ consentHealth, sessionCount }: { consentHealth
             <Switch.Control className="mt-0.5 shrink-0">
               <Switch.Thumb />
             </Switch.Control>
-            <Label className="cursor-pointer text-sm font-medium text-ink">Suivi santé à J+1 et J+3</Label>
+            <Label className="cursor-pointer text-sm font-medium text-ink">Suivi santé à J+1 et J+2</Label>
           </Switch.Content>
           <Description className="pl-[3.25rem] text-sm leading-relaxed text-ink-muted">
             Donnée de santé partagée sans pseudo avec Surfrider. Vous pouvez l’arrêter à tout moment.

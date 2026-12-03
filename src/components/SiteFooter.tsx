@@ -1,82 +1,45 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ChevronDown, CloudSun, Database, Waves } from "lucide-react";
 import { Logo } from "./AppNav";
 
-const COLUMNS = [
-  {
-    title: "Application",
-    links: [
-      { href: "/", label: "Spots" },
-      { href: "/session", label: "Démarrer une session" },
-      { href: "/carte", label: "Carte" },
-      { href: "/signaler", label: "Signaler une pollution" },
-      { href: "/moi", label: "Mon espace" },
-    ],
-  },
-  {
-    title: "Données",
-    links: [
-      { href: "https://open-meteo.com/en/docs/marine-weather-api", label: "Open-Meteo", external: true },
-      { href: "https://www.data.gouv.fr/datasets/qualite-des-sites-de-baignade-1", label: "Qualité des eaux de baignade", external: true },
-      { href: "https://www.openstreetmap.org/copyright", label: "OpenStreetMap", external: true },
-    ],
-  },
-  {
-    title: "Surfrider",
-    links: [
-      { href: "/surfrider", label: "Espace Surfrider" },
-      { href: "https://www.surfrider.eu", label: "surfrider.eu", external: true },
-    ],
-  },
-] as const;
+const LINKS = [
+  { href: "/", label: "Les spots" },
+  { href: "/carte", label: "Carte" },
+  { href: "/session", label: "Session" },
+  { href: "/signaler", label: "Signaler" },
+  { href: "/moi", label: "Mon espace" },
+  { href: "/surfrider", label: "Surfrider" },
+];
+
+const SOURCES = [
+  { href: "https://open-meteo.com/en/docs/marine-weather-api", label: "Open-Meteo — prévisions marines" },
+  { href: "https://www.data.gouv.fr/datasets/qualite-des-sites-de-baignade-1", label: "Qualité des eaux de baignade" },
+  { href: "https://www.openstreetmap.org/copyright", label: "OpenStreetMap — carte des spots" },
+  { href: "https://www.surfrider.eu", label: "Surfrider Foundation" },
+];
+
+const PARTNERS = [
+  { href: SOURCES[0].href, label: "Prévisions Open-Meteo", Icon: CloudSun },
+  { href: SOURCES[1].href, label: "Données publiques sur la qualité de l’eau", Icon: Database },
+  { href: SOURCES[3].href, label: "Surfrider Foundation", Icon: Waves },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="ocean-footer border-t border-line pb-24 md:pb-0">
-      <div className="ocean-container grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)] md:py-16">
-        <div className="max-w-xs">
-          <Logo />
-          <p className="mt-4 text-sm leading-relaxed text-ink-muted">
-            Savoir si l’eau est sûre avant d’y aller, et aider Surfrider Foundation à surveiller la qualité de l’eau toute
-            l’année.
-          </p>
-        </div>
-        {COLUMNS.map((col) => (
-          <nav key={col.title} aria-label={col.title}>
-            <h2 className="text-sm font-medium text-ink">{col.title}</h2>
-            <ul className="mt-4 flex flex-col gap-2.5">
-              {col.links.map((l) => (
-                <li key={l.href}>
-                  {"external" in l ? (
-                    <a
-                      href={l.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm text-ink-muted transition-colors hover:text-ink"
-                    >
-                      {l.label}
-                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                      <span className="sr-only">(nouvel onglet)</span>
-                    </a>
-                  ) : (
-                    <Link href={l.href} className="text-sm text-ink-muted transition-colors hover:text-ink">
-                      {l.label}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
+    <footer className="replica-footer">
+      <div className="replica-footer-inner">
+        <div className="replica-footer-top">
+          <div className="replica-footer-brand"><Logo /><p>Un océan. Trois réflexes. Toutes vos sessions.</p></div>
+          <nav className="replica-footer-nav" aria-label="Navigation du pied de page">
+            {LINKS.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+            <details className="replica-footer-sources"><summary>Nos sources<ChevronDown size={13} aria-hidden="true" /></summary><div>{SOURCES.map(({ href, label }) => <a key={href} href={href} target="_blank" rel="noopener noreferrer">{label}<span className="sr-only"> (nouvel onglet)</span></a>)}</div></details>
           </nav>
-        ))}
-      </div>
-      <div className="ocean-container flex flex-col gap-4 border-t border-line py-6 text-sm text-ink-muted lg:flex-row lg:justify-between">
-        <p>Projet de la Nuit de l’Info 2026, sur le sujet proposé par Surfrider Foundation en 2020.</p>
-        <nav aria-label="Informations légales" className="flex flex-wrap gap-x-4 gap-y-1">
-          <Link href="/mentions-legales" className="hover:text-ink">Mentions légales</Link>
-          <Link href="/confidentialite" className="hover:text-ink">Confidentialité</Link>
-          <Link href="/statistiques" className="hover:text-ink">Statistiques de visite</Link>
-        </nav>
-        <p>Le niveau de risque est un indicateur, pas un avis sanitaire.</p>
+        </div>
+        <div className="replica-footer-bottom">
+          <div className="replica-footer-credit"><p>© 2026 Écume · Nuit de l’Info</p><span>Sur le sujet proposé par Surfrider Foundation en 2020.</span></div>
+          <div className="replica-footer-right"><nav aria-label="Informations légales" className="replica-footer-legal"><Link href="/confidentialite">Confidentialité</Link><Link href="/mentions-legales">Mentions légales</Link><Link href="/statistiques">Statistiques de visite</Link></nav><p>Le niveau de risque est un indicateur, pas un avis sanitaire.</p></div>
+          <nav className="replica-footer-icons" aria-label="Données ouvertes et Surfrider">{PARTNERS.map(({ href, label, Icon }) => <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} (nouvel onglet)`} title={label}><Icon aria-hidden="true" /></a>)}</nav>
+        </div>
       </div>
     </footer>
   );

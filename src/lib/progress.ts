@@ -8,7 +8,7 @@ export interface ProgressSession {
   spotId: string;
   /** Mois de la session hors de la saison de surveillance officielle (juin à septembre). */
   offSeason: boolean;
-  /** Au moins un suivi santé J+1 ou J+3 répondu. */
+  /** Au moins un suivi santé J+1 ou J+2 répondu. */
   followedUp: boolean;
   /** Pollution cochée dans la fiche. */
   sawPollution: boolean;
@@ -41,7 +41,7 @@ export function badgesOf(sessions: ProgressSession[], reports: number, weekStrea
   return [
     make("premiere", "Première fiche", "Partager une session avec Surfrider", count, 1),
     make("hors-saison", "Hors saison", "Surfer d’octobre à mai, quand personne ne contrôle l’eau", offSeason, 1),
-    make("sante", "Suivi santé", "Répondre au suivi J+1 ou J+3", followed, 1),
+    make("sante", "Suivi santé", "Répondre au suivi J+1 ou J+2", followed, 1),
     make("oeil", "Œil ouvert", "Signaler une pollution", pollution, 1),
     make("habitue", "Habitué·e", "Partager 5 sessions", count, 5),
     make("serie", "Trois semaines", "Surfer trois semaines d’affilée", weekStreak, 3),

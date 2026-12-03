@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MapIcon, Play, Timer, UserRound, Waves } from "lucide-react";
+import { Check, ChevronDown, MapIcon, Menu, Timer, UserRound, Waves, X } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 
 const ITEMS = [
@@ -52,7 +52,7 @@ function BottomNavLive() {
 
 export function Logo() {
   return (
-    <Link href="/" className="ocean-logo" aria-label="ExpoSurf, accueil">
+    <Link href="/" className="ocean-logo" aria-label="Écume, accueil">
       <span className="ocean-logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true">
         <path
           d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M7 9.5C7 6.5 9.5 4 12.5 4c2 0 3.6 1 4.5 2.6-2.6-.3-4.5 1.3-4.5 3.9"
@@ -63,24 +63,31 @@ export function Logo() {
           strokeLinejoin="round"
         />
       </svg></span>
-      <span>expo<span className="ocean-logo-light">surf</span><span className="ocean-logo-period">.</span></span>
+      <span className="ecume-wordmark">écume<span className="ocean-logo-period">.</span></span>
     </Link>
   );
 }
 
-/** Navigation en capsule, onglet actif éclairé et actions à droite. */
+/** En-tête ouvert : marque et liens à gauche, langue et action à droite. */
 function TopNavView({ path }: { path: string | null }) {
   const { pathname, isActive } = activeHelpers(path);
   const surfrider = pathname.startsWith("/surfrider");
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    addEventListener("scroll", update, { passive: true });
+    return () => removeEventListener("scroll", update);
+  }, []);
 
   return (
-    <header className="ocean-topnav sticky top-0 z-40 hidden md:block">
+    <header className={`ocean-topnav replica-header sticky top-0 z-40 hidden md:block ${pathname === "/" ? "replica-home-header" : ""} ${scrolled ? "replica-header-scrolled" : ""}`}>
       <a href="#main-content" className="ocean-skip-link">Aller au contenu</a>
       <div className="ocean-container ocean-topnav-inner">
         <Logo />
         <nav aria-label="Navigation principale" className="flex flex-1 justify-center">
           <ul className="ocean-nav-items">
-            {ITEMS.map(({ href, label }) => {
+            {ITEMS.filter(({ href }) => href !== "/session").map(({ href, label }) => {
               const active = isActive(href) && !surfrider;
               return (
                 <li key={href}>
@@ -97,19 +104,19 @@ function TopNavView({ path }: { path: string | null }) {
           </ul>
         </nav>
         <div className="ocean-nav-actions">
-          <ThemeToggle />
+          <details className="replica-language"><summary aria-label="Langue du site : français">FR<ChevronDown size={13} aria-hidden="true" /></summary><div><p>Français <Check size={14} aria-hidden="true" /></p><span>Apparence <ThemeToggle /></span></div></details>
           <Link
             href="/surfrider"
             aria-current={surfrider ? "page" : undefined}
             className={`ocean-staff-link ${surfrider ? "text-ink" : "text-ink-muted hover:text-ink"}`}
           >
-            Espace Surfrider
+            <span className="replica-community-dot" aria-hidden="true" />Espace Surfrider
           </Link>
           <Link
             href="/session"
-            className="ocean-button ocean-button-primary ocean-nav-cta"
+            className="replica-nav-cta"
           >
-            <Play aria-hidden="true" className="size-3.5" /> Ma session
+            Ma session
           </Link>
         </div>
       </div>
@@ -120,10 +127,10 @@ function TopNavView({ path }: { path: string | null }) {
 /** Mobile : barre du haut collante (logo, thème). */
 export function MobileHeader() {
   return (
-    <header className="ocean-mobile-header sticky top-0 z-40 pt-[env(safe-area-inset-top)] md:hidden">
+    <header className="ocean-mobile-header replica-mobile-header sticky top-0 z-40 pt-[env(safe-area-inset-top)] md:hidden">
       <div className="flex h-14 items-center justify-between px-4">
         <Logo />
-        <ThemeToggle />
+        <details className="replica-mobile-menu"><summary aria-label="Ouvrir le menu"><Menu size={22} className="replica-menu-open" aria-hidden="true" /><X size={22} className="replica-menu-close" aria-hidden="true" /></summary><div><nav aria-label="Menu principal">{ITEMS.map(({ href, label }) => <Link key={href} href={href} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>{label}</Link>)}<Link href="/surfrider" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>Espace Surfrider</Link></nav><span>Apparence<ThemeToggle /></span></div></details>
       </div>
     </header>
   );

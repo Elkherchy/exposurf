@@ -11,28 +11,20 @@ import { NeedProfile } from "@/components/NeedProfile";
 import { PageHeader, PageShell, SectionHeader, Skeleton, primaryButton } from "@/components/PageShell";
 import { AccountSettings } from "./AccountSettings";
 import { SymptomCheck } from "./SymptomCheck";
+import { Guardians } from "@/components/Guardians";
+import { EnableReminders } from "@/components/SessionReminders";
+import { ResumeSession } from "@/components/ResumeSession";
+import { LiveAccountStats } from "@/components/LiveAccountStats";
 
 export const metadata: Metadata = { title: "Mon espace" };
 
-export default function MePage() {
+export default function MePage({ searchParams }: PageProps<"/moi">) {
   return (
     <PageShell>
       <Suspense fallback={<Skeleton className="h-[36rem]" />}>
-        <Me />
+        <Me searchParams={searchParams} />
       </Suspense>
     </PageShell>
-  );
-}
-
-function Stat({ value, unit, label }: { value: string; unit?: string; label: string }) {
-  return (
-    <div className="bg-card px-5 py-5">
-      <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd className="mt-2 font-display text-[2rem] leading-none font-medium tracking-display tabular text-ink">
-        {value}
-        {unit && <span className="ml-1 font-mono text-xs font-normal text-ink-muted">{unit}</span>}
-      </dd>
-    </div>
   );
 }
 
@@ -43,20 +35,22 @@ const startCta = (
   </Link>
 );
 
-async function Me() {
+async function Me({ searchParams }: { searchParams: PageProps<"/moi">["searchParams"] }) {
   const user = await getCurrentUser();
   if (!user) return <NeedProfile next="/moi" />;
   const now = await requestTime();
-  const [overview, spots, goals] = await Promise.all([getUserOverview(user._id, now), getSpots(), getUserBadges(user._id, now)]);
+  const params = await searchParams;
+  const focus = typeof params.session === "string" ? params.session : undefined;
+  const [overview, spots, goals] = await Promise.all([getUserOverview(user._id, now, focus), getSpots(), getUserBadges(user._id, now)]);
   const earned = goals.badges.filter((b) => b.earned);
   const spotName = new Map(spots.map((s) => [s._id, s.name]));
-  const hours = Math.floor(overview.monthMinutes / 60);
   const check = overview.pendingCheck;
   const since = user.createdAt.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 
   return (
     <>
       <PageHeader
+        eyebrow="Votre carnet de bord"
         title={`Bonjour ${user.pseudo}`}
         lead={
           overview.totalSessions === 0
@@ -65,6 +59,9 @@ async function Me() {
         }
         actions={startCta}
       />
+
+      <div className="mb-6"><EnableReminders /></div>
+      <ResumeSession />
 
       {check && user.consentHealth && (
         <div className="mb-12">
@@ -82,16 +79,7 @@ async function Me() {
           title="Ce mois-ci"
           description="Exposition : temps dans l’eau pondéré par le risque du spot. Une heure à 60/100 compte 1,6 h-éq."
         />
-        <dl className="panel grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-4">
-          <Stat label="Sessions" value={String(overview.monthSessions)} />
-          <Stat
-            label="Dans l’eau"
-            value={hours > 0 ? String(hours) : String(overview.monthMinutes)}
-            unit={hours > 0 ? "h" : "min"}
-          />
-          <Stat label="Exposition" value={num(overview.monthExposure)} unit="h-éq." />
-          <Stat label="Semaines d’affilée" value={String(overview.weekStreak)} />
-        </dl>
+        <LiveAccountStats initial={overview} />
       </section>
 
       <section aria-labelledby="goals-title" className="mb-12">
@@ -121,6 +109,8 @@ async function Me() {
           ))}
         </ul>
       </section>
+
+      {overview.sessions[0] && <Guardians spotId={overview.sessions[0].spotId} name={spotName.get(overview.sessions[0].spotId) ?? "votre spot"} viewerId={user._id} />}
 
       <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">
         <section aria-labelledby="history-title">

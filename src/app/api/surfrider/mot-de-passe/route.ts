@@ -1,3 +1,4 @@
+import { authGuard, authFailure } from "@/lib/auth-guard";
 import { cookies } from "next/headers";
 import { STAFF_COOKIE, getCurrentStaff } from "@/lib/auth";
 import { StaffError, changePassword } from "@/lib/staff";
@@ -8,6 +9,7 @@ import { fail, invalid, json, readJson } from "@/lib/api";
 export async function POST(request: Request) {
   const staff = await getCurrentStaff();
   if (!staff) return fail(401, "Non connecté");
+  try { await authGuard(request, "change-password", staff._id, 5); } catch (e) { return authFailure(e); }
   const parsed = passwordChangeInput.safeParse(await readJson(request));
   if (!parsed.success) return invalid(parsed.error);
   try {
