@@ -217,17 +217,21 @@ export async function getDashboard(now: Date, includeDemo: boolean, monthsCount 
     const d = new Date(now.getFullYear(), now.getMonth() - (monthsCount - 1) + i, 1);
     return { month: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, inSeason: 0, offSeason: 0 };
   });
+  const monthIndex = new Map(months.map((m) => [m.month, m]));
   for (const s of list) {
     const key = s.startedAt.toLocaleDateString("fr-CA", { timeZone: TIMEZONE }).slice(0, 7);
-    const bucket = months.find((m) => m.month === key);
+    const bucket = monthIndex.get(key);
     if (!bucket) continue;
     if (isBathingSeason(s.startedAt)) bucket.inSeason++;
     else bucket.offSeason++;
   }
 
+  // GreenSkill : un seul passage sur les sessions et les signalements (avant : un filtre complet par spot).
+  const sessionsBySpot = Map.groupBy(list, (s) => s.spotId);
+  const reportsBySpot = Map.groupBy(reportList, (r) => r.spotId);
   const spotsStats: SpotStats[] = spotList
     .map((spot) => {
-      const own = list.filter((s) => s.spotId === spot._id);
+      const own = sessionsBySpot.get(spot._id) ?? [];
       const ownFollowed = own.filter((s) => s.symptoms.length > 0);
       return {
         spot,
@@ -237,7 +241,7 @@ export async function getDashboard(now: Date, includeDemo: boolean, monthsCount 
         offSeasonShare: own.length ? own.filter((s) => !isBathingSeason(s.startedAt)).length / own.length : 0,
         followedUp: ownFollowed.length,
         withSymptoms: ownFollowed.filter(hasSymptoms).length,
-        reports: reportList.filter((r) => r.spotId === spot._id).length,
+        reports: reportsBySpot.get(spot._id)?.length ?? 0,
       };
     })
     .sort((a, b) => b.sessions - a.sessions);

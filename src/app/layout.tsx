@@ -5,10 +5,12 @@ import "./globals.css";
 import "./ocean.css";
 
 // Host Grotesk (texte), Geist Mono (données), IBM Plex Sans Arabic (repli arabe).
-const host = Host_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-host", display: "swap" });
+// GreenSkill : le français tient dans « latin » (é, è, ç, œ compris) ; latin-ext n'est plus préchargé.
+const host = Host_Grotesk({ subsets: ["latin"], variable: "--font-host", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 // Inter : police de l'Espace Surfrider (back-office).
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter-face", display: "swap" });
+// Non préchargée : elle n'est téléchargée que sur les pages de l'Espace Surfrider qui l'utilisent.
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter-face", display: "swap", preload: false });
 const arabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["400", "500", "600"],

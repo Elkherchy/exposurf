@@ -56,8 +56,16 @@ export function SessionTracker({ spots, initialSpot }: { spots: SpotOption[]; in
 
   useEffect(() => {
     if (!active) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
+    // GreenSkill : l'affichage n'est rafraîchi que si l'onglet est visible ; l'heure de départ reste la référence.
+    const tick = () => {
+      if (!document.hidden) setNow(Date.now());
+    };
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
   }, [active]);
 
   const ordered = useMemo(() => {

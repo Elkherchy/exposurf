@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     if (to) filter.startedAt.$lte = new Date(`${to}T23:59:59`);
   }
   const { sessions, spots } = await collections();
-  const spotList = await spots.find().toArray();
+  const spotList = await spots.find({}, { projection: { name: 1, city: 1, region: 1, qsb: 1 } }).toArray();
 
   // Recherche texte (nom du spot ou ville), comme sur la page Sessions.
   const q = params.get("q")?.trim().toLowerCase();
