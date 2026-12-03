@@ -1,26 +1,402 @@
 @import "tailwindcss";
+@import "@heroui/styles";
+
+/*
+ * ExpoSurf — système visuel
+ * Host Grotesk (texte et titres serrés), Geist Mono (données), IBM Plex Sans Arabic (repli arabe).
+ * Jetons HSL clair / sombre, cartes à liseré fin, panneaux « stage » bleu nuit,
+ * mouvements : mots qui montent, fondu vers le haut, barre qui descend, léger soulèvement.
+ * Les drapeaux de plage (vert, jaune, violet) restent le code du niveau de risque.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cq-bg: 210 40% 98%;
+  --cq-fg: 218 32% 12%;
+  --cq-muted: 216 14% 38%;
+  --cq-line: 220 16% 87%;
+  --cq-line-strong: 220 14% 78%;
+  --cq-card: 0 0% 100%;
+  --cq-sunken: 220 24% 96%;
+  --cq-primary: 211 64% 41%;
+  --cq-primary-deep: 210 69% 28%;
+  --cq-primary-ink: 211 72% 32%;
+  --cq-stage: 222 50% 7%;
+  --cq-on-stage: 216 38% 95%;
+  --cq-on-stage-muted: 217 16% 66%;
+
+  --shadow-xs: 0 1px 2px rgba(16, 33, 54, 0.06);
+  --shadow-sm: 0 2px 8px rgba(16, 33, 54, 0.08);
+  --shadow-md: 0 8px 24px -8px rgba(16, 33, 54, 0.12);
+  --shadow-lg: 0 18px 44px -16px rgba(16, 33, 54, 0.16);
+  --shadow-stage: 0 2px 4px rgba(2, 4, 8, 0.18), 0 32px 64px -18px rgba(2, 4, 8, 0.45);
+
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-base: 300ms;
+  --dur-slow: 600ms;
+  --stagger: 60ms;
+}
+
+.dark {
+  --cq-bg: 220 60% 3%;
+  --cq-fg: 216 38% 95%;
+  --cq-muted: 217 16% 61%;
+  --cq-line: 217 20% 16%;
+  --cq-line-strong: 217 18% 26%;
+  --cq-card: 220 40% 6%;
+  --cq-sunken: 220 35% 9%;
+  --cq-primary: 211 64% 41%;
+  --cq-primary-deep: 210 69% 22%;
+  --cq-primary-ink: 210 84% 69%;
+  --cq-stage: 218 40% 13%;
+
+  --shadow-xs: 0 1px 2px rgba(2, 4, 8, 0.5);
+  --shadow-sm: 0 2px 8px rgba(2, 4, 8, 0.5);
+  --shadow-md: 0 8px 24px -8px rgba(2, 4, 8, 0.7);
+  --shadow-lg: 0 18px 44px -16px rgba(2, 4, 8, 0.8);
+  --shadow-stage: 0 2px 4px rgba(2, 4, 8, 0.9), 0 32px 64px -18px rgb(2, 4, 8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-host), var(--font-arabic), system-ui, sans-serif;
+  --font-display: var(--font-host), var(--font-arabic), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-canvas: hsl(var(--cq-bg));
+  --color-ink: hsl(var(--cq-fg));
+  --color-ink-muted: hsl(var(--cq-muted));
+  --color-line: hsl(var(--cq-line));
+  --color-line-strong: hsl(var(--cq-line-strong));
+  --color-card: hsl(var(--cq-card));
+  --color-sunken: hsl(var(--cq-sunken));
+  --color-primary: hsl(var(--cq-primary));
+  --color-primary-deep: hsl(var(--cq-primary-deep));
+  --color-primary-ink: hsl(var(--cq-primary-ink));
+  --color-stage: hsl(var(--cq-stage));
+  --color-on-stage: hsl(var(--cq-on-stage));
+  --color-on-stage-muted: hsl(var(--cq-on-stage-muted));
+
+  /* Palette des graphiques, validée (contraste, daltonisme) en clair et en sombre */
+  --color-houle: #00809a;
+  --color-soleil: #d9622b;
+  /* Drapeaux de plage : code du niveau de risque, toujours accompagné d'un texte */
+  --color-flag-vert: #1f9d55;
+  --color-flag-jaune: #f2b807;
+  --color-flag-violet: #8b4fd1;
+
+  --radius-2xl: 1.25rem;
+
+  /* Espace Surfrider (back-office) */
+  --font-inter: var(--font-inter-face), "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --color-d-paper: var(--d-paper);
+  --color-d-card: var(--d-card);
+  --color-d-ink: var(--d-ink);
+  --color-d-muted: var(--d-muted);
+  --color-d-subtle: var(--d-subtle);
+  --color-d-line: var(--d-line);
+  --color-d-surface: var(--d-surface);
+  --color-d-navy: var(--d-navy);
+  --color-d-blue: var(--d-blue);
+  --color-d-blue-soft: var(--d-blue-soft);
+  --color-d-blue-line: var(--d-blue-line);
+  --color-d-side: #032579;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Espace Surfrider : surfaces neutres, bleu réservé aux actions et aux statuts. */
+.dash {
+  --d-paper: #f8f9fb;
+  --d-card: #ffffff;
+  --d-ink: #24252b;
+  --d-muted: #52525b;
+  --d-subtle: #8b8b94;
+  --d-line: #e6e7eb;
+  --d-surface: #f5f5f7;
+  --d-navy: #032579;
+  --d-blue: #4b6bcd;
+  --d-blue-soft: #eef2fc;
+  --d-blue-line: #d5def7;
+  --accent: #4b6bcd;
+  --accent-foreground: #ffffff;
+  font-family: var(--font-inter-face), "IBM Plex Sans Arabic", system-ui, sans-serif;
+  background-color: var(--d-paper);
+  color: var(--d-ink);
+}
+.dark .dash {
+  --d-paper: #0a0e16;
+  --d-card: #111622;
+  --d-ink: #e6e8ee;
+  --d-muted: #a3a9b6;
+  --d-subtle: #7c8494;
+  --d-line: #222a39;
+  --d-surface: #161c29;
+  --d-navy: #c9d5ff;
+  --d-blue: #7390f0;
+  --d-blue-soft: #18213a;
+  --d-blue-line: #2a3760;
+}
+
+/* Thème HeroUI branché sur les jetons du projet (non « layered » : prioritaire sur @heroui/styles). */
+:root,
+.dark {
+  --background: hsl(var(--cq-bg));
+  --foreground: hsl(var(--cq-fg));
+  --surface: hsl(var(--cq-card));
+  --surface-foreground: hsl(var(--cq-fg));
+  --overlay: hsl(var(--cq-card));
+  --overlay-foreground: hsl(var(--cq-fg));
+  --accent: hsl(var(--cq-primary));
+  --accent-foreground: #ffffff;
+  --accent-soft-foreground: hsl(var(--cq-primary-ink));
+  --default: hsl(var(--cq-sunken));
+  --default-foreground: hsl(var(--cq-fg));
+  --field-background: hsl(var(--cq-card));
+  --field-foreground: hsl(var(--cq-fg));
+  --muted: hsl(var(--cq-muted));
+  --border: hsl(var(--cq-line));
+  --separator: hsl(var(--cq-line));
+  --success: #1f8f4e;
+  --warning: #b7650a;
+  --danger: #c22f2f;
+  --radius: 0.5rem;
+  --field-radius: 0.5rem;
+}
+
+@utility tracking-display {
+  letter-spacing: -0.035em;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Carte : liseré fin, fond « card », ombre à peine visible. */
+@utility panel {
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--color-line);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Panneau « stage » : bleu nuit, texte clair, ombre portée profonde. */
+@utility stage {
+  border-radius: var(--radius-2xl);
+  background-color: var(--color-stage);
+  color: var(--color-on-stage);
+  box-shadow: var(--shadow-stage);
+}
+
+/* Léger soulèvement au survol. */
+@utility lift {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-line-strong);
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Mouvement                                                            */
+/* ------------------------------------------------------------------ */
+
+@keyframes word-up {
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nav-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Titre : chaque mot monte derrière un masque, décalé de 60 ms. */
+.hero-word {
+  display: inline-block;
+  clip-path: inset(0 -0.1em);
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  vertical-align: top;
+}
+.hero-word > span {
+  display: inline-block;
+  transform: translateY(0.45em);
+  animation: word-up 1s var(--ease-emphasized) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@utility reveal {
+  animation: fade-in-up var(--dur-slow) var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@utility nav-drop {
+  animation: nav-drop 0.5s var(--ease-out) both;
+}
+
+/* ------------------------------------------------------------------ */
+
+/* Champ de saisie : contour visible, fond transparent, anneau bleu au focus. */
+@utility field {
+  height: 2.75rem;
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-line-strong);
+  background-color: transparent;
+  padding-inline: 0.875rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+  &::placeholder {
+    color: var(--color-ink-muted);
+  }
+  &:hover {
+    border-color: color-mix(in oklab, var(--color-ink) 40%, transparent);
+  }
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 25%, transparent);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+}
+
+/* Contrôle à l'intérieur d'un FloatField : sans cadre, le cadre est porté par le conteneur. */
+@utility float-input {
+  display: block;
+  height: 1.875rem;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+  &::placeholder {
+    color: var(--color-ink-muted);
+  }
+}
+
+select.float-input {
+  appearance: none;
+  padding-right: 1.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23778599' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0 center;
+}
+select.float-input option {
+  background-color: var(--color-card);
+  color: var(--color-ink);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  background-color: var(--color-canvas);
+  scrollbar-color: var(--color-line-strong) transparent;
+  scrollbar-width: thin;
+  caret-color: var(--color-primary);
+  text-underline-offset: 0.2em;
+}
+
+::selection {
+  background-color: color-mix(in oklab, var(--color-primary) 28%, transparent);
+  color: var(--color-ink);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  letter-spacing: -0.005em;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+}
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+select.field {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23778599' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+}
+select.field option {
+  background-color: var(--color-card);
+  color: var(--color-ink);
+}
+
+/* Dans une couche : un composant peut le remplacer (ex. champ dont le cadre porte déjà l'anneau de focus). */
+@layer base {
+  :where(a, button, [role="button"], summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Leaflet aux couleurs du site */
+.leaflet-container {
+  font-family: var(--font-host), system-ui, sans-serif;
+  background: var(--color-sunken);
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--color-card);
+  color: var(--color-ink);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 0.875rem;
+  box-shadow: var(--shadow-lg);
+}
+.leaflet-popup-content a {
+  color: var(--color-primary-ink);
+}
+.dark .leaflet-tile-pane {
+  filter: brightness(0.62) contrast(1.15) saturate(0.7) hue-rotate(-8deg);
 }
