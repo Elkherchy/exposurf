@@ -1,0 +1,122 @@
+.ecume-mobile-tabs {
+  display: none;
+}
+
+@media (max-width: 920px) {
+  .ecume-mobile-tabs {
+    position: fixed;
+    z-index: 40;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    display: block;
+    width: min(460px, calc(100% - 24px));
+    transform: translateX(-50%);
+    color-scheme: dark;
+  }
+
+  .ecume-mobile-tabs-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid #ffffff28;
+    border-radius: 999px;
+    background: linear-gradient(160deg, #12313aed, #071d27f5 75%);
+    box-shadow: 0 12px 38px #0005, inset 0 1px 1px #ffffff0d;
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
+  }
+
+  .ecume-mobile-tab {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 64px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 2px;
+    border-radius: 999px;
+    color: #adc5cb;
+    font-family: var(--font-hero-geist), sans-serif;
+    font-size: clamp(0.7rem, 3vw, 0.8rem);
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  }
+
+  .ecume-mobile-tab::before {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    width: 28px;
+    height: 4px;
+    border-radius: 999px 999px 2px 2px;
+    background: #b7f3d8;
+    box-shadow: 0 0 18px #7adebcb3;
+    content: "";
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.6);
+    transition: opacity 180ms ease, transform 180ms ease;
+    pointer-events: none;
+  }
+
+  .ecume-mobile-tab[aria-current="page"] {
+    color: #effdf6;
+    background: radial-gradient(ellipse at 50% 0, #78c8b359, transparent 72%), #214e4ba6;
+    box-shadow: inset 0 1px 1px #b7f3d814;
+  }
+
+  .ecume-mobile-tab[aria-current="page"]::before {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+
+  .ecume-mobile-tab:focus-visible {
+    outline: 2px solid #b3ead8;
+    outline-offset: 2px;
+  }
+
+  .ecume-mobile-tab:active {
+    transform: scale(0.96);
+  }
+
+  .ecume-mobile-tab-icon {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+  }
+
+  .ecume-mobile-tab[aria-current="page"] .ecume-mobile-tab-icon {
+    stroke-width: 2.1;
+    filter: drop-shadow(0 0 8px #99dfc055);
+  }
+
+  .public-site-shell:has(.ecume-mobile-tabs) .replica-footer {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .public-site-shell .leaflet-container {
+    isolation: isolate;
+  }
+}
+
+@media (hover: hover) {
+  .ecume-mobile-tab:not([aria-current="page"]):hover {
+    color: #fff;
+    background-color: #ffffff0a;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecume-mobile-tab,
+  .ecume-mobile-tab::before {
+    transition: none;
+  }
+}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Check, ChevronDown, MapIcon, Menu, Timer, UserRound, Waves, X } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
+import "./MobileTabs.css";
 
 const ITEMS = [
   { href: "/", label: "Les spots", Icon: Waves },
@@ -144,20 +145,18 @@ function BottomNavView({ path }: { path: string | null }) {
   return (
     <nav
       aria-label="Navigation principale"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/85 px-3 pt-2 backdrop-blur-md md:hidden"
+      className="ecume-mobile-tabs"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4 gap-1">
+      <ul className="ecume-mobile-tabs-list">
         {ITEMS.map(({ href, label, Icon }) => (
           <li key={href}>
             <Link
               href={href}
               aria-current={isActive(href) ? "page" : undefined}
-              className={`relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[0.8rem] font-medium transition-colors ${
-                isActive(href) ? "bg-primary/10 text-primary-ink" : "text-ink-muted hover:text-ink"
-              }`}
+              className="ecume-mobile-tab"
             >
-              <Icon aria-hidden="true" className="size-5" strokeWidth={1.8} />
-              {label}
+              <Icon aria-hidden="true" className="ecume-mobile-tab-icon" strokeWidth={1.8} />
+              <span>{label}</span>
             </Link>
           </li>
         ))}
