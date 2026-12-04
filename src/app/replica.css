@@ -373,3 +373,57 @@
 @media (prefers-reduced-motion: reduce) { .replica-closing { animation: none; } }
 
 .ecume-wordmark { font-weight: 550; letter-spacing: -.055em; }
+
+/* Pause decorative work outside the viewport, keeping its current scene. */
+.replica-hero[data-paused="true"] .replica-signal,
+.replica-hero[data-paused="true"] .replica-notification { animation-play-state: paused; }
+
+@keyframes replica-phone-view-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 920px), (pointer: coarse) {
+  /* Safe scales apply before hydration: never allocate the desktop-sized scene first. */
+  .replica-hero { --board-scale: .24; --phone-scale: .88; transition: none; touch-action: pan-y pinch-zoom; }
+  .replica-hero .replica-sky {
+    background: radial-gradient(ellipse at 70% 35%, #15536280, transparent 70%), #061b25;
+  }
+  .replica-circuit-world { contain: layout paint; }
+  .replica-floor {
+    left: 300px; top: 300px; width: 1800px; height: 1800px;
+    background: radial-gradient(ellipse, transparent 30%, #061b25 73%), radial-gradient(circle at 1.5px 1.5px, #9fd3d96b 1.3px, transparent 1.9px) 9px 9px / 34px 34px;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .replica-circuit {
+    inset: 600px auto auto 600px; width: 1200px; height: 1200px;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .replica-circuit g:nth-child(even) { display: none; }
+  .replica-circuit g path { stroke-width: 3.6; }
+  .replica-signal { stroke-width: 8; filter: none; animation-timing-function: steps(130); }
+  .replica-notification,
+  .replica-brand-tile,
+  .replica-spaces-card,
+  .replica-story .replica-story-slip {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .replica-notification { background: #12323e; }
+  .replica-spaces-card { background: #0c2b35; }
+  .replica-brand-tile { background: #10303b; }
+  .replica-brand-tile svg,
+  .replica-story .replica-account-card { filter: none; }
+  .replica-story .replica-story-slip { background: #f0f7f4; }
+  .replica-hero .replica-screen[class*="replica-view-"] { display: none; transition: none; }
+  .replica-hero[data-mode="0"] .replica-view-0,
+  .replica-hero[data-mode="1"] .replica-view-1,
+  .replica-hero[data-mode="2"] .replica-view-2 {
+    display: block; animation: replica-phone-view-in .35s ease both;
+  }
+  .public-site-shell .replica-mobile-header,
+  .public-site-shell .ecume-mobile-tabs-list {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .public-site-shell .replica-mobile-header { background: #061b25; }
+}
+@media (max-width: 400px) { .replica-hero { --board-scale: .2; --phone-scale: .78; } }
+@media (prefers-reduced-motion: reduce) {
+  .replica-hero .replica-screen[class*="replica-view-"] { animation: none; }
+}

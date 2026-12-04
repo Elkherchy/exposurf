@@ -12,6 +12,7 @@ const USAGES = [
 ];
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const spotlight = (event: PointerEvent<HTMLElement>) => {
+  if (event.pointerType !== "mouse") return;
   const box = event.currentTarget.getBoundingClientRect();
   event.currentTarget.style.setProperty("--spot-x", `${event.clientX - box.left}px`);
   event.currentTarget.style.setProperty("--spot-y", `${event.clientY - box.top}px`);
@@ -28,21 +29,37 @@ export function OceanStory() {
     const flying = traveller.current;
     if (!element || !destination || !flying) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const lightweight = matchMedia("(max-width: 920px), (pointer: coarse)");
+    const deck = destination.closest<HTMLElement>(".replica-story-deck")!;
+    const slips = [...element.querySelectorAll<HTMLElement>(".replica-story-slip")];
+    let source = document.querySelector<HTMLElement>("[data-hero-traveller-source]");
+    let inView = true;
+    let lastFrame = -Infinity;
+    let lastProgress = -1;
     let frame = 0;
-    const update = () => {
+    const update = (now: number) => {
       frame = 0;
+      if (!inView || document.visibilityState !== "visible") return;
+      if (lightweight.matches && now - lastFrame < 1000 / 30) {
+        frame = requestAnimationFrame(update);
+        return;
+      }
+      lastFrame = now;
       const rect = element.getBoundingClientRect();
       const mobile = innerWidth <= 860;
-      const motionTop = mobile ? destination.closest(".replica-story-deck")!.getBoundingClientRect().top : rect.top;
+      const motionTop = mobile ? deck.getBoundingClientRect().top : rect.top;
       const progress = reduced.matches ? 1 : clamp((innerHeight * .87 - motionTop) / (innerHeight * (mobile ? .52 : .68)));
+      if (progress === lastProgress) return;
+      lastProgress = progress;
       const open = clamp((progress - .28) / .72);
+      if (!source?.isConnected) source = document.querySelector<HTMLElement>("[data-hero-traveller-source]");
+      const moving = source && progress > 0 && progress < 1 && !reduced.matches && !mobile;
+      const from = source && moving ? source.getBoundingClientRect() : null;
+      const to = moving ? destination.getBoundingClientRect() : null;
       element.style.setProperty("--story-progress", String(progress));
       element.style.setProperty("--story-open", String(open));
-      destination.closest<HTMLElement>(".replica-story-deck")!.dataset.landed = String(progress === 1);
-      const source = document.querySelector<HTMLElement>("[data-hero-traveller-source]");
-      if (source && progress > 0 && progress < 1 && !reduced.matches && !mobile) {
-        const from = source.getBoundingClientRect();
-        const to = destination.getBoundingClientRect();
+      deck.dataset.landed = String(progress === 1);
+      if (source && from && to) {
         const ease = progress * progress * (3 - 2 * progress);
         const size = from.width + (to.width - from.width) * ease;
         flying.style.cssText = `opacity:1;left:${from.left + (to.left - from.left) * ease}px;top:${from.top + (to.top - from.top) * ease - Math.sin(progress * Math.PI) * 60}px;width:${size}px;height:${size}px;transform:rotate(${(1 - ease) * 12}deg);`;
@@ -53,7 +70,7 @@ export function OceanStory() {
         if (source) source.style.opacity = "1";
         destination.style.opacity = "1";
       }
-      element.querySelectorAll<HTMLElement>(".replica-story-slip").forEach((slip, index) => {
+      slips.forEach((slip, index) => {
         const reveal = reduced.matches ? 1 : clamp((progress - .48 - index * .1) / .25);
         slip.style.setProperty("--slip-y", `${-(1 - reveal) * (115 + index * 95)}px`);
         slip.style.setProperty("--slip-scale", String(.88 + reveal * .12));
@@ -61,16 +78,31 @@ export function OceanStory() {
         slip.dataset.open = String(reveal === 1);
       });
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const schedule = () => { if (inView && !frame) frame = requestAnimationFrame(update); };
+    const resize = () => { lastProgress = -1; schedule(); };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) resize();
+      else {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        flying.style.opacity = "0";
+        if (source) source.style.opacity = "1";
+      }
+    }, { rootMargin: "160px 0px" });
+    observer.observe(element);
     addEventListener("scroll", schedule, { passive: true });
-    addEventListener("resize", schedule);
-    reduced.addEventListener("change", schedule);
-    update();
+    addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", resize);
+    reduced.addEventListener("change", resize);
+    schedule();
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
       removeEventListener("scroll", schedule);
-      removeEventListener("resize", schedule);
-      reduced.removeEventListener("change", schedule);
+      removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", resize);
+      reduced.removeEventListener("change", resize);
       const source = document.querySelector<HTMLElement>("[data-hero-traveller-source]");
       if (source) source.style.opacity = "1";
     };
