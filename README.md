@@ -58,7 +58,7 @@ Sans ces variables, la page de connexion propose de créer le premier administra
 | **Données ouvertes sans clé** | Open-Meteo, data.gouv.fr « Qualité des sites de baignade » et OpenStreetMap : gratuits, sans compte, réutilisables par Surfrider. |
 | **Comptes du personnel séparés et sécurisés** | Mots de passe hachés avec scrypt, sessions en base dont seule l’empreinte est stockée, verrouillage après échecs, passkeys (SimpleWebAuthn) et cycle de vie complet des accès ([défi FläktGroup](defis/flaktgroup/)). |
 | **HeroUI v3 (React Aria)** | Composants accessibles de base (clavier, rôles ARIA, focus) pour les formulaires et le tableau de bord. |
-| **Docker et MongoDB Atlas** | Une image reproductible, déployable sur n’importe quel hébergeur ([guide](docs/coolify.md)), et une base gérée en Europe. |
+| **Docker et MongoDB Atlas** | Une image reproductible, déployable sur n’importe quel hébergeur ([guide](docs/coolify.md)), et une base MongoDB gérée (Atlas). |
 
 ## Arborescence
 
