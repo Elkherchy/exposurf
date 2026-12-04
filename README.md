@@ -20,6 +20,7 @@ Le sujet 2020 était public : la base de l’application a été préparée du 1
 Prérequis : Node 22+, MongoDB 7 en local (`brew services start mongodb-community@7.0`) ou une URI Atlas.
 
 ```bash
+git clone https://github.com/Elkherchy/exposurf.git && cd exposurf
 npm install
 cp .env.example .env.local   # MONGODB_URI, MONGODB_DB, comptes Surfrider de démo
 npm run seed                 # 13 spots + classement officiel + données de démo + comptes Surfrider
@@ -44,6 +45,20 @@ Sans ces variables, la page de connexion propose de créer le premier administra
 - **MongoDB** (pilote officiel) + **zod** pour la validation côté serveur.
 - **Design** : polices Host Grotesk, Geist Mono, IBM Plex Sans Arabic ; cartes à liseré fin ; panneaux « stage » bleu nuit ; mots du titre qui montent, fondu vers le haut, barre qui descend ; thème clair, sombre ou système. Responsive : onglets en bas sur mobile, barre en haut et colonnes sur ordinateur.
 - **Données ouvertes** : Open-Meteo (houle, eau, marée indicative, vent, pluie 72 h, UV), data.gouv.fr « Qualité des sites de baignade », OpenStreetMap via Leaflet.
+
+## Choix techniques
+
+| Choix | Pourquoi |
+| --- | --- |
+| **Next.js 16, App Router et Cache Components** | Pages composées côté serveur, prérendu partiel et API dans la même application. Les appels Open-Meteo sont mis en cache une heure (`"use cache"`) : la page d’un spot reste rapide sans interroger le service à chaque visite. |
+| **MongoDB et zod** | Sessions, fiches et signalements sont des documents de forme variable : MongoDB les stocke tels quels. zod valide chaque entrée côté serveur, et les index TTL expirent les sessions sans tâche de ménage. |
+| **Surfeur pseudonyme** (un identifiant aléatoire dans un cookie httpOnly) | Pas d’e-mail, pas de nom, pas de trace GPS : seul le spot est enregistré. Le consentement santé est séparé, la suppression se fait en un geste. Les données utiles à Surfrider existent sans identifier personne. |
+| **Moteur de risque en fonction pure** (`src/lib/risk.ts`) | La règle (pluie sur 72 h, classement officiel, signalements récents) est lisible, documentée plus bas comme hypothèse à valider avec Surfrider, et couverte par des tests Vitest. |
+| **File d’envoi hors ligne** (`src/lib/outbox.ts`) | Sur la plage, le réseau est faible : la fiche de session est gardée dans le navigateur puis envoyée. L’enregistrement est idempotent sur `clientId`, donc un renvoi ne crée pas de doublon. |
+| **Données ouvertes sans clé** | Open-Meteo, data.gouv.fr « Qualité des sites de baignade » et OpenStreetMap : gratuits, sans compte, réutilisables par Surfrider. |
+| **Comptes du personnel séparés et sécurisés** | Mots de passe hachés avec scrypt, sessions en base dont seule l’empreinte est stockée, verrouillage après échecs, passkeys (SimpleWebAuthn) et cycle de vie complet des accès ([défi FläktGroup](defis/flaktgroup/)). |
+| **HeroUI v3 (React Aria)** | Composants accessibles de base (clavier, rôles ARIA, focus) pour les formulaires et le tableau de bord. |
+| **Docker et MongoDB Atlas** | Une image reproductible, déployable sur n’importe quel hébergeur ([guide](docs/coolify.md)), et une base gérée en Europe. |
 
 ## Arborescence
 
