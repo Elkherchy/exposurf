@@ -26,6 +26,8 @@ Guide officiel : [Docker Compose dans Coolify](https://coolify.io/docs/applicati
 
 Le Dockerfile conserve `.next/cache` dans un cache BuildKit dédié `ecume-next-build`, partagé sous verrou par les trois cibles. Turbopack et le contrôle TypeScript peuvent réutiliser leurs résultats entre les déploiements ; la compilation et la vérification des types restent exécutées à chaque build. Le premier build de ce cache est complet. Les variables runtime et les données Atlas n’y sont pas copiées.
 
+Les images des workers utilisent le manifeste et le verrou de `docker/workers/` : uniquement MongoDB, Web Push et Zod avec leurs dépendances transitives. Next.js, React et HeroUI restent dans les dépendances de compilation et dans le serveur web standalone, sans être copiés dans les images des workers. Les versions du runtime doivent rester alignées sur le verrou principal quand ces trois dépendances sont mises à jour. Le runtime minimal installé mesure environ 17 Mo ; les couches de base Node sont partagées entre les services.
+
 ## Vérifier
 
 - `GET /api/health` renvoie `200` si Next.js atteint Atlas.
