@@ -33,4 +33,12 @@ Données fournies copiées dans [`data/decathlon/`](../../data/decathlon/).
 
 ## État
 
-Étude terminée, **rien n’est encore codé**. Les routes citées (`/vestiaire`, `/vestiaire/[slug]`, `/vestiaire/jury`) sont des propositions.
+**Vestiaire est intégré au sujet principal Écume**, depuis le lien « Vestiaire » de l’en-tête, du menu mobile et du pied de page.
+
+- Accès intégré : [ecume.siraj-ai.com/vestiaire](https://ecume.siraj-ai.com/vestiaire).
+- Application autonome : [vestiaire.siraj-ai.com](https://vestiaire.siraj-ai.com/).
+- Détails de l’intégration et recette : [INTEGRATION.md](INTEGRATION.md).
+
+Le code du moteur Caméléon reste dans `~/Desktop/nuit/decathlon` (Next.js, port 3001). La webview d’Écume affiche cette application dans un cadre responsive, sans recopier ses pages ni ses données. Vestiaire lit les conditions des spots par l’API publique d’Écume (`/api/conditions`, `/api/spots`) et fonctionne sans elle. Ses routes sont `/produit/[slug]`, `/comparer` et `/jury`.
+
+Fait : niveaux 1 à 3 (moteur à score, formes Express / Expert / Conditions, contexte du spot, vue éclatée, taille et pression, mode jury, confort de lecture, glossaire, lecture à voix haute). Pas encore fait : niveau 4 (textes générés par Claude) et produits Olaian pour la forme Conditions.

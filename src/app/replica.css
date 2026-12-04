@@ -374,6 +374,24 @@
 
 .ecume-wordmark { font-weight: 550; letter-spacing: -.055em; }
 
+/* Navigation centrale, avec une disposition plus compacte avant le menu mobile. */
+@media (min-width: 921px) {
+  .replica-header .ocean-topnav-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 24px; }
+  .replica-header .ocean-topnav-inner > nav { min-width: 0; margin: 0; justify-self: center; }
+  .replica-header .ocean-nav-actions { justify-self: end; }
+}
+@media (min-width: 921px) and (max-width: 1319px) {
+  .replica-header .ocean-container { width: calc(100% - 48px); }
+  .replica-header .ocean-topnav-inner { gap: 18px; }
+  .replica-header .ocean-nav-items { gap: 16px; }
+  .replica-header .ocean-nav-link { font-size: .8125rem; }
+  .replica-header .ocean-nav-actions { gap: 14px; }
+  .replica-header .replica-language { display: none; }
+}
+@media (min-width: 1320px) {
+  .replica-header .ocean-topnav-inner { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+}
+
 /* Pause decorative work outside the viewport, keeping its current scene. */
 .replica-hero[data-paused="true"] .replica-signal,
 .replica-hero[data-paused="true"] .replica-notification { animation-play-state: paused; }

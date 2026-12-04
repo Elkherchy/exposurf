@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/session", label: "Session" },
   { href: "/signaler", label: "Signaler" },
   { href: "/moi", label: "Mon espace" },
+  { href: "/vestiaire", label: "Vestiaire" },
   { href: "/surfrider", label: "Surfrider" },
 ];
 

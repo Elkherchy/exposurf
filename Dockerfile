@@ -7,7 +7,7 @@ FROM dependencies AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY . .
-RUN npm run build && npm run build:worker && npm run build:access-worker
+RUN --mount=type=cache,id=ecume-next-build,target=/app/.next/cache,sharing=locked npm run build && npm run build:worker && npm run build:access-worker
 
 FROM node:22-alpine AS production-dependencies
 WORKDIR /app

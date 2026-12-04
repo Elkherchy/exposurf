@@ -13,6 +13,7 @@ Le sujet 2020 était public : la base de l’application a été préparée du 1
 | --- | --- |
 | Mise en ligne (Docker / Coolify + MongoDB Atlas) | [Guide de déploiement](docs/coolify.md) |
 | Défis partenaires | dossier [`defis/`](defis/) |
+| Vestiaire · défi Decathlon intégré au sujet principal | [Ouvrir dans Écume](https://ecume.siraj-ai.com/vestiaire) · [Documentation d’intégration](defis/decathlon/INTEGRATION.md) |
 
 ## Lancer le projet
 

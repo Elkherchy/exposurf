@@ -69,7 +69,7 @@ export function Logo() {
   );
 }
 
-/** En-tête ouvert : marque et liens à gauche, langue et action à droite. */
+/** En-tête : marque à gauche, navigation centrée, actions à droite. */
 function TopNavView({ path }: { path: string | null }) {
   const { pathname, isActive } = activeHelpers(path);
   const surfrider = pathname.startsWith("/surfrider");
@@ -102,6 +102,7 @@ function TopNavView({ path }: { path: string | null }) {
                 </li>
               );
             })}
+            <li><Link href="/vestiaire" className={`ocean-nav-link ${isActive("/vestiaire") ? "is-active" : ""}`} aria-current={isActive("/vestiaire") ? "page" : undefined}>Vestiaire</Link></li>
           </ul>
         </nav>
         <div className="ocean-nav-actions">
@@ -131,7 +132,7 @@ export function MobileHeader() {
     <header className="ocean-mobile-header replica-mobile-header sticky top-0 z-40 pt-[env(safe-area-inset-top)] md:hidden">
       <div className="flex h-14 items-center justify-between px-4">
         <Logo />
-        <details className="replica-mobile-menu"><summary aria-label="Ouvrir le menu"><Menu size={22} className="replica-menu-open" aria-hidden="true" /><X size={22} className="replica-menu-close" aria-hidden="true" /></summary><div><nav aria-label="Menu principal">{ITEMS.map(({ href, label }) => <Link key={href} href={href} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>{label}</Link>)}<Link href="/surfrider" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>Espace Surfrider</Link></nav><span>Apparence<ThemeToggle /></span></div></details>
+        <details className="replica-mobile-menu"><summary aria-label="Ouvrir le menu"><Menu size={22} className="replica-menu-open" aria-hidden="true" /><X size={22} className="replica-menu-close" aria-hidden="true" /></summary><div><nav aria-label="Menu principal">{ITEMS.map(({ href, label }) => <Link key={href} href={href} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>{label}</Link>)}<Link href="/vestiaire" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>Vestiaire</Link><Link href="/surfrider" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>Espace Surfrider</Link></nav><span>Apparence<ThemeToggle /></span></div></details>
       </div>
     </header>
   );

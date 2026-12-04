@@ -24,6 +24,8 @@ Le service web reprend également les variables d’authentification existantes 
 
 Guide officiel : [Docker Compose dans Coolify](https://coolify.io/docs/applications/builds/docker-compose).
 
+Le Dockerfile conserve `.next/cache` dans un cache BuildKit dédié `ecume-next-build`, partagé sous verrou par les trois cibles. Turbopack et le contrôle TypeScript peuvent réutiliser leurs résultats entre les déploiements ; la compilation et la vérification des types restent exécutées à chaque build. Le premier build de ce cache est complet. Les variables runtime et les données Atlas n’y sont pas copiées.
+
 ## Vérifier
 
 - `GET /api/health` renvoie `200` si Next.js atteint Atlas.
