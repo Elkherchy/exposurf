@@ -445,3 +445,11 @@
 @media (prefers-reduced-motion: reduce) {
   .replica-hero .replica-screen[class*="replica-view-"] { animation: none; }
 }
+
+.replica-challenges-menu { position: relative; }
+.replica-challenges-menu summary { display: flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; }
+.replica-challenges-menu summary::-webkit-details-marker { display: none; }
+.replica-challenges-menu > div { position: absolute; top: calc(100% + 12px); left: 50%; width: 220px; padding: 8px; border: 1px solid #ffffff24; border-radius: 16px; background: #0c2731; color: #ecf9f6; box-shadow: 0 16px 40px #0006; transform: translateX(-50%); }
+.replica-challenges-menu a { display: flex; align-items: center; min-height: 46px; padding: 10px 12px; border-radius: 10px; font-size: .875rem; }
+.replica-challenges-menu a:hover, .replica-challenges-menu a:focus-visible { background: #ffffff12; outline: 2px solid #6fd0bc; outline-offset: -2px; }
+.replica-mobile-menu > div { max-height: calc(100dvh - 88px); overflow-y: auto; }

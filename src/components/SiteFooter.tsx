@@ -9,6 +9,8 @@ const LINKS = [
   { href: "/signaler", label: "Signaler" },
   { href: "/moi", label: "Mon espace" },
   { href: "/vestiaire", label: "Vestiaire" },
+  { href: "/casse-site", label: "Casse-site" },
+  { href: "/info-ou-intox", label: "Info ou Intox" },
   { href: "/surfrider", label: "Surfrider" },
 ];
 
